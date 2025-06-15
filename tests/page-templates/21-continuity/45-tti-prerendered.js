@@ -9,18 +9,7 @@ describe("e2e/21-continuity/45-tti-prerendered", function() {
     t.validateBeaconWasSent(done);
   });
 
-  it("Should have set the Time to Interactive (c.tti), offset by Activation Start", function() {
-    if (!t.isNavigationTimingSupported() || !t.isPrerenderingSupported()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.tti"]);
-
-    var tti = parseInt(b["c.tti"], 10);
-
-    assert.operator(tti, ">=", 1);
-    assert.operator(tti, "<=", 10000);
+  it("Should report Continuity data without TTI", function() {
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 });

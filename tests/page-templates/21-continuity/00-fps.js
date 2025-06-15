@@ -14,11 +14,7 @@ describe("e2e/21-continuity/00-fps", function() {
       return this.skip();
     }
 
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.f"]);
-    assert.operator(parseInt(b["c.f"], 10), ">", 0);
-    assert.operator(parseInt(b["c.f"], 10), "<=", 60);
+    t.validateFrameRate(tf.lastBeacon());
   });
 
   it("Should have set the FPS start time (c.f.s) (if rAF is supported)", function() {

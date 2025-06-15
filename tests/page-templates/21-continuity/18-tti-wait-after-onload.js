@@ -2,7 +2,7 @@
 /* global BOOMR_test,assert */
 
 // globals from this test
-Array.prototype.push.apply(BOOMR_test.addedGlobals, ["called", "workDone"]);
+Array.prototype.push.apply(BOOMR_test.addedGlobals, ["called"]);
 
 describe("e2e/21-continuity/18-tti-wait-after-onload", function() {
   var tf = BOOMR.plugins.TestFramework;
@@ -12,38 +12,12 @@ describe("e2e/21-continuity/18-tti-wait-after-onload", function() {
     t.validateBeaconWasSent(done);
   });
 
-  it("Should have set the Visually Ready to First Paint or domContentLoadedEventEnd (c.tti.vr)", function() {
-    var b = tf.lastBeacon();
-
-    var vr = t.getFirstOrContentfulPaint();
-    var p = window.performance;
-
-    // domContentLoadedEventEnd
-    if (p && p.timing && p.timing.domContentLoadedEventEnd) {
-      vr = Math.max(vr, p.timing.domContentLoadedEventEnd);
-    }
-
-    if (vr) {
-      var st = parseInt(b["rt.tstart"], 10);
-
-      assert.isDefined(b["c.tti.vr"]);
-      assert.closeTo(parseInt(b["c.tti.vr"], 10), vr - st, 20);
-    }
+  it("Should report Continuity data without TTI", function() {
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 
-  it("Should have set the Time to Interactive (c.tti)", function() {
-    var b = tf.lastBeacon();
-
-    if (t.isFirefox()) {
-      // TTI isn't as reliable on Firefox because it can't use LongTasks or Page Busy monitoring
-      return this.skip();
-    }
-
-    if (t.isNavigationTimingSupported()) {
-      var workDoneTs = window.workDone - performance.timing.navigationStart;
-
-      assert.isDefined(b["c.tti"]);
-      assert.operator(parseInt(b["c.tti"], 10), ">=", workDoneTs - 150);
-    }
+  it("Should wait for the configured delay after onload", function() {
+    assert.equal(window.called, 5);
+    assert.operator(BOOMR_test.beaconTime - BOOMR_test.loadTime, ">=", 2950);
   });
 });

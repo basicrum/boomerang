@@ -72,24 +72,7 @@ describe("e2e/21-continuity/33-interaction-iframe", function() {
     assert.isUndefined(b["c.i.dt"]);
   });
 
-  it("Should have First Input Delay (c.fid) in all except Safari", function() {
-    if (t.isSafari()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.fid"]);
-    assert.operator(parseInt(b["c.fid"], 10), ">=", 19); // we had a 20ms busy wait, allow for some fuzzing
-  });
-
-  it("Should not have First Input Delay (c.fid) in Safari", function() {
-    if (!t.isSafari()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    assert.isUndefined(b["c.fid"]);
+  it("Should omit First Input Delay (c.fid)", function() {
+    assert.isUndefined(tf.lastBeacon()["c.fid"]);
   });
 });

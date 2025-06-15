@@ -18,9 +18,7 @@ describe("e2e/21-continuity/39-pointerdown", function() {
     assert.isUndefined(b["c.t.pd"], "c.t.pd should not have been present");
   });
 
-  it("Should have sent FID metric for pointerdown interaction (c.fid)", function() {
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.fid"], "c.fid should have been present");
+  it("Should omit First Input Delay (c.fid)", function() {
+    assert.isUndefined(tf.lastBeacon()["c.fid"]);
   });
 });

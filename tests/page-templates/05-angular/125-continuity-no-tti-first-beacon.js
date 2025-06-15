@@ -22,17 +22,8 @@ describe("e2e/05-angular/125-continuity-no-tti-first-beacon.js", function() {
       assert.equal(tf.beacons[0]["http.initiator"], "spa_hard");
     });
 
-    it("Should have set Time to Visually Ready (c.tti.vr)", function() {
-      assert.isDefined(tf.beacons[0]["c.tti.vr"]);
-    });
-
-    it("Should not have set Time to Interactive (c.tti)", function() {
-      if (t.isFirefox()) {
-        // TTI isn't as reliable on Firefox because it can't use LongTasks or Page Busy monitoring
-        return this.skip();
-      }
-
-      assert.isUndefined(tf.beacons[0]["c.tti"]);
+    it("Should keep Continuity active without TTI on the hard navigation", function() {
+      t.validateBasicrumContinuity(tf.beacons[0]);
     });
   });
 

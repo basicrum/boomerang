@@ -9,17 +9,7 @@ describe("e2e/21-continuity/47-ttvr-prerendered", function() {
     t.validateBeaconWasSent(done);
   });
 
-  it("Should have set the Time to Visually Ready (c.tti.vr), offset by Activation Start", function() {
-    if (!t.isNavigationTimingSupported() || !t.isPrerenderingSupported()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.tti.vr"]);
-
-    var ttivr = parseInt(b["c.tti.vr"], 10);
-
-    assert.equal(ttivr, 1);
+  it("Should report Continuity data without TTI", function() {
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 });

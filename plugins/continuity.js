@@ -7,8 +7,7 @@
  * ## Approach
  *
  * The goal of the Continuity plugin is to capture the important aspects of your
- * visitor's overall _user experience_ during page load and beyond.  For example, the
- * plugin measures when the site appeared _Visually Ready_, and when it was _Interactive_.
+ * visitor's overall _user experience_ during page load and beyond.
  *
  * In addition, the Continuity plugin captures in-page interactions (such as keys,
  * clicks and scrolls), and monitors how the site performed when responding to
@@ -21,15 +20,8 @@
  * Here are some of the metrics that the Continuity plugin captures:
  *
  * * Timers:
- *     * **Time to Visually Ready**: When did the user feel like they could interact
- *         with the site?  When did it look ready? (see below for details)
- *     * **Time to Interactive**: After the page was Visually Ready, when was the
- *         first time the user could have interacted with the site, and had a
- *         good (performant) experience? (see below for details)
  *     * **Time to First Interaction**: When was the first time the user tried to
  *         interact (key, click or scroll) with the site?
- *     * **First Input Delay**: For the first interaction on the page, how
- *         responsive was it?
  * * Interaction metrics:
  *     * **Interactions**: Keys, mouse movements, clicks, and scrolls (counts and
  *         an event log)
@@ -40,7 +32,6 @@
  *     * **Frame Rate data**: FPS during page load, minimum FPS, number of long frames
  *     * **Long Task data**: Number of Long Tasks, how much time they took, attribution
  *         to what caused them
- *     * **Page Busy**: Measurement of the page's busyness
  *
  * This data is captured during the page load, as well as when the user later
  * interacts with the site (if configured via
@@ -55,82 +46,6 @@
  *
  * The `Continuity` plugin has a variety of options to configure what it does (and
  * what it doesn't do):
- *
- * ### Monitoring Long Tasks
- *
- * If {@link BOOMR.plugins.Continuity.init `monitorLongTasks`} is turned on,
- * the Continuity plugin will monitor [Long Tasks](https://w3c.github.io/longtasks/)
- * (if the browser supports it).
- *
- * Long Tasks represent work being done on the browser's UI thread that monopolize
- * the UI thread and block other critical tasks from being executed (such as reacting
- * to user input).  Long Tasks can be caused by anything from JavaScript
- * execution, to parsing, to layout.  The browser fires `LongTask` events
- * (via the `PerformanceObserver`) when a task takes over 50 milliseconds to execute.
- *
- * Long Tasks are important to measure as a Long Task will block all other user input
- * (e.g. clicks, keys and scrolls).
- *
- * Long Tasks are powerful because they can give _attribution_ about what component
- * caused the task, i.e. the source JavaScript file.
- *
- * If {@link BOOMR.plugins.Continuity.init `monitorLongTasks`} is enabled:
- *
- * * A `PerformanceObserver` will be turned on to capture all Long Tasks that happen
- *     on the page.
- * * Long Tasks will be used to calculate _Time to Interactive_
- * * A log (`c.lt`), timeline (`c.t.longtask`) and other Long Task metrics (`c.lt.*`) will
- *     be added to the beacon (see Beacon Parameters details below)
- *
- * The log `c.lt` is a JSON (or JSURL) object of compressed `LongTask` data.  See
- * the source code for what each attribute maps to.
- *
- * Long Tasks are currently a cutting-edge browser feature and will not be available
- * in older browsers.
- *
- * Enabling Long Tasks should not have a performance impact on the page load experience,
- * as collecting of the tasks are via the lightweight `PerformanceObserver` interface.
- *
- * ### Monitoring Page Busy
- *
- * If {@link BOOMR.plugins.Continuity.init `monitorPageBusy`} is turned on,
- * the Continuity plugin will measure Page Busy.
- *
- * Page Busy is a way of measuring how much work was being done on the page (how "busy"
- * it was).  Page Busy is calculated via `setInterval()` polling: a timeout is scheduled
- * on the page at a regular interval, and _busyness_ is detected if that timeout does
- * not fire at the time it was expected to.
- *
- * Page Busy is a percentage -- 100% means that the browser was entirely busy doing other
- * things, while 0% means the browser was idle.
- *
- * Page Busy is _just an estimate_, as it uses sampling.  As an example, if you have
- * a high number of small tasks that execute frequently, Page Busy might run at
- * a frequency that it either detects 100% (busy) or 0% (idle).
- *
- * Page Busy is not the most efficient way of measuring what the browser is doing,
- * but since it is calculated via `setInterval()`, it is supported in all browsers.
- * The Continuity plugin currently measures Page Busy by polling every 32 milliseconds.
- * Page Busy is disabled if Long Tasks are supported in the browser.
- *
- * Page Busy can be an indicator of how likely the user will have a good experience
- * when they interact with it. If Page Busy is 100%, the user may see the page lag
- * behind their input.
- *
- * If {@link BOOMR.plugins.Continuity.init `monitorPageBusy`} is enabled:
- *
- * * The Page Busy monitor will be active (polling every 32 milliseconds) (unless
- *     Long Tasks is supported and enabled)
- * * Page Busy will be used to calculate _Time to Interactive_
- * * A timeline (`c.t.busy`) and the overall Page Busy % (`c.b`) will be added to the
- *     beacon (see Beacon Parameters details below)
- *
- * Enabling Page Busy monitoring should not have a noticeable effect on the page load
- * experience.  The 32-millisecond polling is lightweight and should barely register
- * on JavaScript CPU profiles.
- *
- * Page Busy is disabled in Firefox, as that browser
- * [de-prioritizes](https://bugzilla.mozilla.org/show_bug.cgi?id=1270059) `setInterval()` during page load.
  *
  * ### Monitoring Frame Rate
  *
@@ -149,7 +64,6 @@
  * If {@link BOOMR.plugins.Continuity.init `monitorFrameRate`} is enabled:
  *
  * * `requestAnimationFrame` will be used to measure Frame Rate
- * * Frame Rate will be used to calculate _Time to Interactive_
  * * A timeline (`c.t.fps`) and many Frame Rate metrics (`c.f.*`) will be added to the
  *     beacon (see Beacon Parameters details below)
  *
@@ -277,192 +191,6 @@
  * This option is on by default, and can be disabled via the
  * {@link BOOMR.plugins.Continuity.init `monitorLayoutShifts`} config option.
  *
- * ## New Timers
- *
- * There are 4 new timers from the Continuity plugin that center around user
- * interactions:
- *
- * * **Time to Visually Ready** (VR)
- * * **Time to Interactive** (TTI)
- * * **Time to First Interaction** (TTFI)
- * * **First Input Delay** (FID)
- *
- * _Time to Interactive_ (TTI), at it's core, is a measurement (timestamp) of when the
- * page was interact-able. In other words, at what point does the user both believe
- * the page could be interacted with, and if they happened to try to interact with
- * it then, would they have a good experience?
- *
- * To calculate Time to Interactive, we need to figure out two things:
- *
- * * Does the page appear to the visitor to be interactable?
- *     * We'll use one or more Visually Ready Signals to determine this
- * * If so, what's the first time a user could interact with the page and have a good
- *     experience?
- *     * We'll use several Time to Interactive Signals to determine this
- *
- * ### Visually Ready
- *
- * For the first question, "does the page appear to be interactable?", we need to
- * determine when the page would _look_ to the user like they _could_ interact with it.
- *
- * It's only after this point that TTI could happen. Think of Visually Ready (VR) as
- * the anchor point of TTI -- it's the earliest possible timestamp in the page's
- * lifecycle that TTI could happen.
- *
- * We have a few signals that might be appropriate to use as Visually Ready:
- * * First Paint (if available)
- *     * We should wait at least for the first paint on the page
- *     * i.e. IE's [`msFirstPaint`](https://msdn.microsoft.com/en-us/library/ff974719)
- *         or Chrome's `firstPaintTime`
- *     * These might just be paints of white, so they're not the only signal we should use
- * * First Contentful Paint (if available)
- *     * Via [PaintTiming](https://www.w3.org/TR/paint-timing/)
- * * Largest Contentful Paint (if available)
- *     * Via [Largest Contentful Paint API](https://wicg.github.io/largest-contentful-paint/)
- * * [domContentLoadedEventEnd](https://msdn.microsoft.com/en-us/library/ff974719)
- *     * "The DOMContentLoaded event is fired when the initial HTML document has been
- *         completely loaded and parsed, without waiting for stylesheets, images,
- *         and subframes to finish loading"
- *     * This happens after `domInteractive`
- *     * Available in NavigationTiming browsers via a timestamp and all other
- *         browser if we're on the page in time to listen for readyState change events
- * * Hero Images (if defined)
- *     * Instead of tracking all Above-the-Fold images, it could be useful to know
- *         which specific images are important to the site owner
- *     * Defined via a simple CSS selector (e.g. `.hero-images`)
- *     * Can be measured via ResourceTiming
- *     * Will add Hero Images Ready `c.tti.hi` to the beacon
- * * "My Framework is Ready" (if defined)
- *     * A catch-all for other things that we can't automatically track
- *     * This would be an event or callback from the page author saying their page is ready
- *     * They could fire this for whatever is important to them, i.e. when their page's
- *         click handlers have all registered
- *     * Will add Framework Ready `c.tti.fr` to the beacon
- *
- * Once the last of all of the above have happened, Visually Ready has occurred.
- *
- * Visually Ready will add `c.tti.vr` to the beacon.
- *
- * Visually Ready is only included on regular Page Load and Single Page App Hard navigation beacons.  It is not
- * suitable for Single Page App Soft navigation beacons as the page has already been visually ready at the start
- * of the soft navigation.
- *
- * #### Controlling Visually Ready via Framework Ready
- *
- * There are two additional options for controlling when Visually Ready happens:
- * via Framework Ready or Hero Images.
- *
- * If you want to wait for your framework to be ready (e.g. your SPA has loaded or
- * a button has a click handler registered), you can add an
- * option {@link BOOMR.plugins.Continuity.init `ttiWaitForFrameworkReady`}.
- *
- * Once enabled, TTI won't be calculated until the following is called:
- *
- * ```
- * // my framework is ready
- * if (BOOMR && BOOMR.plugins && BOOMR.plugins.Continuity) {
- *     BOOMR.plugins.Continuity.frameworkReady();
- * }
- * ```
- *
- * #### Controlling Visually Ready via Hero Images
- *
- * If you want to wait for your hero/main images to be loaded before Visually Ready
- * is measured, you can give the plugin a CSS selector via
- * {@link BOOMR.plugins.Continuity.init `ttiWaitForHeroImages`}.
- * If set, Visually Ready will be delayed until all IMGs that match that selector
- * have loaded, e.g.:
- *
- * ```
- * BOOMR.init({
- *   ...
- *   Continuity: {
- *     enabled: true,
- *     ttiWaitForHeroImages: ".hero-image"
- *   }
- * });
- * ```
- *
- * Note this only works in ResourceTiming-supported browsers (and won't be used in
- * older browsers).
- *
- * If no images match the CSS selector at Page Load, this setting will be ignored
- * (the plugin will not wait for a match).
- *
- * ### Time to Interactive
- *
- * After the page is Visually Ready for the user, if they were to try to interact
- * with the page (click, scroll, type), when would they have a good experience (i.e.
- * the page responded in a satisfactory amount of time)?
- *
- * We can use some of the signals below, when available:
- *
- * * Frame Rate (FPS)
- *     * Available in all modern browsers: by using `requestAnimationFrame` we can
- *         get a sense of the overall frame rate (FPS)
- *     * To ensure a "smooth" page load experience, ideally the page should never drop
- *         below 20 FPS.
- *     * 20 FPS gives about 50ms of activity to block the main thread at any one time
- * * Long Tasks
- *     * Via the PerformanceObserver, a Long Tasks fires any time the main thread
- *         was blocked by a task that took over 50ms such as JavaScript, layout, etc
- *     * Great indicator both that the page would not have been interact-able and
- *         in some cases, attribution as to why
- * * Page Busy via `setInterval`
- *     * By measuring how long it takes for a regularly-scheduled callback to fire,
- *         we can detect other tasks that got in the way
- *     * Can give an estimate for Page Busy Percentage (%)
- *     * Available in every browser
- * * Delayed interactions
- *     * If the user interacted with the page and there was a delay in responding
- *         to the input
- *
- * The {@link BOOMR.plugins.Continuity.init `waitAfterOnload`} option will delay
- * the beacon for up to that many milliseconds if Time to Interactive doesn't
- * happen by the browser's `load` event.  You shouldn't set it too high, or
- * the likelihood that the page load beacon will be lost increases (because of
- * the user navigating away first, or closing their browser). If
- * {@link BOOMR.plugins.Continuity.init `waitAfterOnload`} is reached and TTI
- * hasn't happened yet, the beacon will be sent immediately (missing the TTI timer).
- *
- * If you set {@link BOOMR.plugins.Continuity.init `waitAfterOnload`} to `0`
- * (or it's not set), Boomerang will send the beacon at the regular page load
- * event.  If TTI didn't yet happen, it won't be reported.
- *
- * If you want to set {@link BOOMR.plugins.Continuity.init `waitAfterOnload`},
- * we'd recommend a value between `1000` and `5000` (1 and 5 seconds).
- *
- * Time to Interaction will add `c.tti` to the beacon.  It will also add `c.tti.m`,
- * which is the highest-accuracy method available for TTI calculation: `lt` (Long Tasks),
- * `raf` (FPS), or `b` (Page Busy).
- *
- * Time to Interaction is only included on regular Page Load and Single Page App Hard navigation beacons.  It is not
- * suitable for Single Page App Soft navigation beacons as the page is already interactive at the start of
- * the soft navigation.
- *
- * Note: TTI isn't as reliable of a metric on Firefox, as it does not yet support
- * Long Tasks (as of 2022), and has bugs with Page Busy monitoring (it intentionally delays setTimeouts
- * during Page Load), so only Frame Rate monitoring is available.
- *
- * #### Algorithm
- *
- * Putting these two timers together, here's how we measure Visually Ready and
- * Time to Interactive:
- *
- * 1. Determine the highest Visually Ready timestamp (VRTS):
- *     * Largest Contentful Paint (if available)
- *     * First Contentful Paint (if available)
- *     * First Paint (if available)
- *     * `domContentLoadedEventEnd`
- *     * Hero Images are loaded (if configured)
- *     * Framework Ready (if configured)
- *
- * 2. After VRTS, calculate Time to Interactive by finding the first period of
- *     500ms where all of the following are true:
- *     * There were no Long Tasks
- *     * The FPS was always above 20 (if available)
- *     * Page Busy was less than 10% (if the above aren't available)
- *
  * ### Time to First Interaction
  *
  * Time to First Interaction (TTFI) is the first time a user interacted with the
@@ -481,33 +209,6 @@
  *
  * If the user does not interact with the page by the beacon, there will be no
  * `c.ttfi` on the beacon.
- *
- * ### First Input Delay
- *
- * If the user interacted with the page by the time the beacon was sent, the
- * Continuity plugin will also measure how long it took for the JavaScript
- * event handler to fire.  This measurement is referred to as the First Input Delay (FID).
- *
- * This can give you an indication of the page being otherwise busy and unresponsive
- * to the user if the callback is delayed.
- *
- * This time (measured in milliseconds) is added to the beacon as `c.fid`.
- *
- * If the {@link BOOMR.plugins.EventTiming `EventTiming`} plugin is included,
- * this measurement is deferred to the First Input Delay calculated by that plugin.
- * EventTiming is the most accurate way of measuring First Input Delay.
- *
- * If the {@link BOOMR.plugins.EventTiming `EventTiming`} plugin is not included, or the
- * browser does not support the EventTiming API, this plugin contains a polyfill to measure
- * FID based on the browser's interaction events: `click`, `mousedown`, `keydown`, `touchstart`,
- * `pointerdown` followed by `pointerup`.  Measuring FID via a polyfill is less accurate than
- * via EventTiming, and will generally result in higher FID values than EventTiming-based FID.
- *
- * Note: FID measurements are only gathered up to the point of the first Page Load beacon.  This
- * may differ from the Chrome User Experience (CrUX) FID measurements, which are taken up to the
- * point the page is unloaded.  This means boomerang's FID measurements are biased towards interactions
- * that happened up to the Page Load event (which is likely a busy time for the browser).  It's likely
- * that boomerang-based FID measurements will be higher than CrUX-based FID measurements as a result.
  *
  * ## Timelines
  *
@@ -718,11 +419,7 @@
  * The following beacon parameters are affected by Prerendering and will be offset by the
  * `activationStart` time (if any):
  *
- * * `c.tti` (Time to Interactive)
- * * `c.tti.vr` (Time to Visually Ready)
  * * `c.ttfi` (Time to First Interaction)
- * * `c.lt.tt` (Total duration of Long Tasks - excludes any LongTasks that ended prior to activationStart)
- * * `c.lt.n` (Number of Long Tasks - excludes any LongTasks that ended prior to activationStart)
  *
  * ## Beacon Parameters
  *
@@ -742,7 +439,6 @@
  * * `c.f.m`: Minimum Frame Rate (Base-10) per `COLLECTION_INTERVAL`
  * * `c.f.s`: Frame Rate measurement start timestamp (Base-36)
  * * `c.f`: Average Frame Rate over the Frame Rate Duration (Base-10)
- * * `c.fid`: First Input Delay (milliseconds) (Base-10)
  * * `c.i.a`: Average interaction delay (milliseconds) (Base-10)
  * * `c.i.dc`: Delayed interaction count (Base-10)
  * * `c.i.dt`: Delayed interaction time (milliseconds) (Base-10)
@@ -774,11 +470,6 @@
  * * `c.t.scrollpct`:Scroll percentage (of full page) timeline (compressed)
  * * `c.t.mut`: DOM Mutations timeline (compressed)
  * * `c.ttfi`: Time to First Interaction (milliseconds) (Base-10)
- * * `c.tti.fr`: Framework Ready (milliseconds) (Base-10)
- * * `c.tti.hi`: Hero Images ready (milliseconds) (Base-10)
- * * `c.tti.m`: Time to Interactive Method (`lt`, `raf`, `b`)
- * * `c.tti.vr`: Visually Ready (milliseconds) (Base-10)
- * * `c.tti`: Time to Interactive (milliseconds) (Base-10)
  *
  * @class BOOMR.plugins.Continuity
  */
@@ -806,12 +497,6 @@
    * a SPA.
    */
   var DEFAULT_AFTER_ONLOAD_MAX_LENGTH = 60000;
-
-  /**
-   * Time to Interactive polling period (after onload, how often we'll
-   * check to see if TTI fired yet)
-   */
-  var TIME_TO_INTERACTIVE_WAIT_POLL_PERIOD = 500;
 
   /**
    * Compression Modes
@@ -884,35 +569,6 @@
    */
   function debug(msg) {
     BOOMR.debug(msg, "Continuity");
-  }
-
-  /**
-   * Compress JSON to a string for a URL parameter in the best way possible.
-   *
-   * If BOOMR.utils.Compression.jsUrl, or UserTimingCompression is available (which has JSURL),
-   * use that.  The data will start with the character `~`.
-   *
-   * Otherwise, use JSON.stringify.  The data will start with the character `{`.
-   *
-   * @param {object} obj Data
-   *
-   * @returns {string} Compressed data
-   */
-  function compressJson(data) {
-    var jsUrlFn = (BOOMR.utils.Compression && BOOMR.utils.Compression.jsUrl) ||
-      (window.UserTimingCompression && window.UserTimingCompression.jsUrl) ||
-      (BOOMR.window.UserTimingCompression && BOOMR.window.UserTimingCompression.jsUrl);
-
-    if (jsUrlFn) {
-      return jsUrlFn(data);
-    }
-    else if (window.JSON) {
-      return JSON.stringify(data);
-    }
-    else {
-      // JSON isn't available
-      return "";
-    }
   }
 
   /**
@@ -1233,115 +889,6 @@
   }
   /* END_DEBUG */
 
-  //
-  // Constants
-  //
-  /**
-   * Number of "idle" intervals (of COLLECTION_INTERVAL ms) before
-   * Time to Interactive is called.
-   *
-   * 5 * 100 = 500ms (of no long tasks > 50ms and FPS >= 20)
-   */
-  var TIME_TO_INTERACTIVE_IDLE_INTERVALS = 5;
-
-  /**
-   * For Time to Interactive, minimum FPS.
-   *
-   * ~20 FPS or max ~50ms blocked
-   */
-  var TIME_TO_INTERACTIVE_MIN_FPS = 20;
-
-  /**
-   * For Time to Interactive, minimum FPS per COLLECTION_INTERVAL.
-   */
-  var TIME_TO_INTERACTIVE_MIN_FPS_PER_INTERVAL =
-    TIME_TO_INTERACTIVE_MIN_FPS / (1000 / COLLECTION_INTERVAL);
-
-  /**
-   * For Time to Interactive, max Page Busy (if LongTasks aren't supported)
-   *
-   * ~50%
-   */
-  var TIME_TO_INTERACTIVE_MAX_PAGE_BUSY = 50;
-
-  /**
-   * Determines TTI based on input timestamps, buckets and data
-   *
-   * @param {number} startTime Start time
-   * @param {number} visuallyReady Visually Ready time
-   * @param {number} startBucket Start bucket
-   * @param {number} endBucket End bucket
-   * @param {number} idleIntervals Idle intervals to start with
-   * @param {object} data Long Task, FPS, Busy and Interaction Data buckets
-   */
-  function determineTti(startTime, visuallyReady, startBucket, endBucket, idleIntervals, data) {
-    var tti = 0,
-        lastBucketVisited = startBucket,
-        haveSeenBusyData = false;
-
-    for (var j = startBucket; j <= endBucket; j++) {
-      lastBucketVisited = j;
-
-      if (data.longtask && data.longtask[j]) {
-        // had a long task during this interval
-        idleIntervals = 0;
-        continue;
-      }
-
-      if (data.fps && (!data.fps[j] || data.fps[j] < TIME_TO_INTERACTIVE_MIN_FPS_PER_INTERVAL)) {
-        // No FPS or less than 20 FPS during this interval
-        idleIntervals = 0;
-        continue;
-      }
-
-      if (data.busy) {
-        // Page Busy monitor is activated
-
-        if (haveSeenBusyData && typeof data.busy[j] === "undefined") {
-          // We saw previous Busy data, but no Busy data filled in for this bucket yet!
-          // Break and try again later.
-          // This could happen if the PageBusyMonitor timer hasn't fired for this bucket yet.
-          lastBucketVisited--;
-          break;
-        }
-        else if (!haveSeenBusyData && typeof data.busy[j] !== "undefined") {
-          haveSeenBusyData = true;
-        }
-
-        if (data.busy[j] > TIME_TO_INTERACTIVE_MAX_PAGE_BUSY) {
-          // Too busy
-          idleIntervals = 0;
-          continue;
-        }
-      }
-
-      if (data.interdly && data.interdly[j]) {
-        // a delayed interaction happened
-        idleIntervals = 0;
-        continue;
-      }
-
-      // this was an idle interval
-      idleIntervals++;
-
-      // if we've found enough idle intervals, mark TTI as the beginning
-      // of this idle period
-      if (idleIntervals >= TIME_TO_INTERACTIVE_IDLE_INTERVALS) {
-        tti = startTime + ((j + 1 - TIME_TO_INTERACTIVE_IDLE_INTERVALS) * COLLECTION_INTERVAL);
-
-        // ensure we don't set TTI before TTVR
-        tti = Math.max(tti, visuallyReady);
-        break;
-      }
-    }
-
-    return {
-      tti: tti,
-      idleIntervals: idleIntervals,
-      lastBucketVisited: lastBucketVisited
-    };
-  }
-
   /**
    * Timeline data
    *
@@ -1350,7 +897,6 @@
    * * Keeping track of counts of events that happen over time (in
    *   COLLECTION_INTERVAL intervals).
    * * Keeps a log of raw events.
-   * * Calculates Time to Interactive (TTI) and Visually Ready.
    */
   var Timeline = function(startTime) {
     //
@@ -1365,24 +911,6 @@
 
     // timeline log
     var dataLog = [];
-
-    // time-to-interactive timestamp
-    var tti = 0;
-
-    // visually ready timestamp
-    var visuallyReady = 0;
-
-    // hero images timestamp
-    var heroImagesReady = 0;
-
-    // whether or not to add Visually Ready to the next beacon
-    var addVisuallyReadyToBeacon = true;
-
-    // last bucket that was analyzed for TTI
-    var lastBucketVisited = false;
-
-    // number of idle intervals up to lastBucketVisited
-    var idleIntervals = 0;
 
     // check for pre-Boomerang FPS log
     if (BOOMR.fpsLog && BOOMR.fpsLog.length) {
@@ -1548,157 +1076,6 @@
     }
 
     /**
-     * Given a CSS selector, determine the load time of any IMGs matching
-     * that selector and/or IMGs underneath it.
-     *
-     * @param {string} selector CSS selector
-     *
-     * @returns {number} Last image load time
-     */
-    function determineImageLoadTime(selector) {
-      var combinedSelector, elements,
-          latestTs = 0,
-          i, j, src, entries, a;
-
-      // check to see if we have querySelectorAll available
-      if (!BOOMR.window ||
-          !BOOMR.window.document ||
-          typeof BOOMR.window.document.querySelectorAll !== "function") {
-        // can't use querySelectorAll
-        return 0;
-      }
-
-      // check to see if we have ResourceTiming available
-      if (!p ||
-          typeof p.getEntriesByType !== "function") {
-        // can't use ResourceTiming
-        return 0;
-      }
-
-      // find any images matching this selector or underneath this selector
-      combinedSelector = selector + ", " + selector + " * img, " + selector + " * image";
-
-      // use QSA to find all matching
-      elements = BOOMR.window.document.querySelectorAll(combinedSelector);
-
-      if (elements && elements.length) {
-        for (i = 0; i < elements.length; i++) {
-          src = elements[i].currentSrc ||
-            elements[i].src ||
-            (typeof elements[i].getAttribute === "function" && elements[i].getAttribute("xlink:href"));
-
-          // if src if not defined, look for it in css background image
-          if (!src) {
-            if (typeof BOOMR.window.getComputedStyle === "function") {
-              var bgStyle = BOOMR.window.getComputedStyle(elements[i]) &&
-                BOOMR.window.getComputedStyle(elements[i]).getPropertyValue("background");
-
-              if (bgStyle) {
-                var bgImgUrl = bgStyle.match(/url\(["']?([^"']*)["']?\)/);
-
-                if (bgImgUrl && bgImgUrl.length > 0) {
-                  // get the canonical URL if needed
-                  a = a || document.createElement("a");
-                  a.href = bgImgUrl[1];
-
-                  src = a.href;
-                }
-              }
-            }
-          }
-
-          if (src) {
-            entries = p.getEntriesByName(src);
-
-            if (entries && entries.length) {
-              for (j = 0; j < entries.length; j++) {
-                latestTs = Math.max(latestTs, entries[j].responseEnd);
-              }
-            }
-          }
-        }
-      }
-
-      return latestTs ? Math.floor(latestTs + epoch) : 0;
-    }
-
-    /**
-     * Determine Visually Ready time.  This is the last of:
-     * 1. Largest Contentful Paint (if available)
-     * 2. First Contentful Paint (if available)
-     * 3. First Paint (if available)
-     * 4. domContentLoadedEventEnd
-     * 5. Hero Images are loaded (if configured)
-     * 6. Framework Ready (if configured)
-     *
-     * @returns {number|undefined} Timestamp, if everything is ready, or
-     *    `undefined` if not
-     */
-    function determineVisuallyReady() {
-      var latestTs = 0;
-
-      // start with Framework Ready (if configured)
-      if (impl.ttiWaitForFrameworkReady) {
-        if (!impl.frameworkReady) {
-          return;
-        }
-
-        latestTs = impl.frameworkReady;
-      }
-
-      // use Largest/First Contentful Paint (if available) or
-      if (BOOMR.plugins.PaintTiming &&
-          BOOMR.plugins.PaintTiming.is_supported() &&
-          p &&
-          p.timeOrigin) {
-        var fp = BOOMR.plugins.PaintTiming.getTimingFor("largest-contentful-paint");
-
-        if (!fp) {
-          fp = BOOMR.plugins.PaintTiming.getTimingFor("first-contentful-paint");
-        }
-
-        if (!fp) {
-          // or get First Paint directly from PaintTiming
-          fp = BOOMR.plugins.PaintTiming.getTimingFor("first-paint");
-        }
-
-        if (fp) {
-          latestTs = Math.max(latestTs, Math.round(fp + p.timeOrigin));
-        }
-      }
-      else if (p && p.timing && p.timing.msFirstPaint) {
-        // use IE's First Paint (if available) or
-        latestTs = Math.max(latestTs, p.timing.msFirstPaint);
-      }
-      else if (BOOMR.window &&
-          BOOMR.window.chrome &&
-          typeof BOOMR.window.chrome.loadTimes === "function") {
-        // use Chrome's firstPaintTime (if available)
-        var loadTimes = BOOMR.window.chrome.loadTimes();
-
-        if (loadTimes && loadTimes.firstPaintTime) {
-          latestTs = Math.max(latestTs, loadTimes.firstPaintTime * 1000);
-        }
-      }
-
-      // Use domContentLoadedEventEnd (if available)
-      if (p && p.timing && p.timing.domContentLoadedEventEnd) {
-        latestTs = Math.max(latestTs, p.timing.domContentLoadedEventEnd);
-      }
-
-      // look up any Hero Images (if configured)
-      if (impl.ttiWaitForHeroImages) {
-        heroImagesReady = determineImageLoadTime(impl.ttiWaitForHeroImages);
-
-        if (heroImagesReady) {
-          latestTs = Math.max(latestTs, heroImagesReady);
-        }
-      }
-
-      return latestTs;
-    }
-
-    /**
      * Adds the compressed data log to the beacon
      */
     function addCompressedLogToBeacon() {
@@ -1778,13 +1155,10 @@
     }
 
     /**
-     * Analyzes metrics such as Time To Interactive
      *
      * @param {number} timeOfLastBeacon Time we last sent a beacon
      */
     function analyze(timeOfLastBeacon) {
-      var endBucket = getTimeBucket();
-
       // add log
       if (impl.sendLog && typeof timeOfLastBeacon !== "undefined") {
         addCompressedLogToBeacon();
@@ -1794,126 +1168,11 @@
       if (impl.sendTimeline && typeof timeOfLastBeacon !== "undefined") {
         addCompressedTimelineToBeacon(timeOfLastBeacon);
       }
-
-      if (tti) {
-        return;
-      }
-
-      // need to get Visually Ready first
-      if (!visuallyReady) {
-        visuallyReady = determineVisuallyReady();
-
-        if (!visuallyReady) {
-          return;
-        }
-      }
-
-      if (addVisuallyReadyToBeacon) {
-        // add Visually Ready to the beacon
-        impl.addToBeacon("c.tti.vr", externalMetrics.timeToVisuallyReady());
-
-        // add Framework Ready to the beacon
-        impl.addToBeacon("c.tti.fr", externalMetrics.timeToFrameworkReady());
-
-        // add Hero Images Ready to the beacon
-        impl.addToBeacon("c.tti.hi", externalMetrics.timeToHeroImagesReady());
-
-        // only add to the first beacon
-        addVisuallyReadyToBeacon = false;
-      }
-
-      // Calculate TTI
-      if (!data.longtask && !data.fps && !data.busy) {
-        // can't calculate TTI
-        return;
-      }
-
-      // determine the first bucket we'd use
-      var startBucket;
-
-      if (lastBucketVisited === false) {
-        // haven't gone over any buckets yet
-        startBucket = Math.max(Math.floor((visuallyReady - startTime) / COLLECTION_INTERVAL), 0);
-      }
-      else {
-        // already looked at some buckets, continue with the next one
-        startBucket = lastBucketVisited + 1;
-      }
-
-      // calculate TTI
-      var results = determineTti(startTime, visuallyReady, startBucket, endBucket, idleIntervals, data);
-
-      if (results) {
-        // save results for next time
-        idleIntervals = results.idleIntervals;
-        lastBucketVisited = results.lastBucketVisited;
-
-        // we were able to calculate a TTI
-        if (results.tti > 0) {
-          tti = results.tti;
-
-          impl.addToBeacon("c.tti", externalMetrics.timeToInteractive());
-        }
-      }
     }
 
     //
     // External metrics
     //
-
-    /**
-     * Time to Interactive
-     *
-     * (excludes time prior to Prerendered activation)
-     */
-    externalMetrics.timeToInteractive = function() {
-      if (tti) {
-        // milliseconds since nav start, offset by Prerendered Activation Start (if it happened)
-        return BOOMR.getPrerenderedOffset(tti - epoch);
-      }
-
-      // no data
-      return;
-    };
-
-    /**
-     * Time to Visually Ready
-     *
-     * (excludes time prior to Prerendered activation)
-     */
-    externalMetrics.timeToVisuallyReady = function() {
-      if (visuallyReady) {
-        // milliseconds since nav start
-        return BOOMR.getPrerenderedOffset(visuallyReady - epoch);
-      }
-
-      // no data
-      return;
-    };
-
-    /**
-     * Time to Hero Images Ready
-     */
-    externalMetrics.timeToHeroImagesReady = function() {
-      if (impl.ttiWaitForHeroImages && heroImagesReady) {
-        return heroImagesReady - epoch;
-      }
-
-      // not configured or not set
-      return;
-    };
-
-    /**
-     * Time to Framework Ready
-     */
-    externalMetrics.timeToFrameworkReady = function() {
-      if (impl.ttiWaitForFrameworkReady && impl.frameworkReady) {
-        return impl.frameworkReady - epoch;
-      }
-
-      // not configured or not set
-      return;
-    };
 
     externalMetrics.log = function() {
       return dataLog;
@@ -1934,25 +1193,12 @@
       // clear the buckets
       for (var type in data) {
         if (data.hasOwnProperty(type)) {
-          if (!tti && lastBucketVisited !== false) {
-            // if we haven't calculated tti yet, keep enough data around so we can continue trying the calc
-            var oldData = data[type];
-            var newData = new Array(lastBucketVisited + 1);
-
-            data[type] = newData.concat(oldData.slice(lastBucketVisited + 1));
-          }
-          else {
-            // start fresh
-            data[type] = [];
-          }
+          data[type] = [];
         }
       }
 
       // reset the data log
       dataLog = [];
-
-      // only add Visually Ready to the first beacon if available
-      addVisuallyReadyToBeacon = false;
     }
 
     return {
@@ -2359,458 +1605,6 @@
       clearClsSources: clearClsSources,
       clearTopScore: clearTopScore,
       clearTopID: clearTopID,
-      analyze: analyze,
-      stop: stop,
-      onBeacon: onBeacon
-    };
-  };
-
-  /**
-   * Monitors LongTasks
-   */
-  var LongTaskMonitor = function(w, t) {
-    if (!w.PerformanceObserver || !w.PerformanceLongTaskTiming) {
-      return;
-    }
-
-    //
-    // Constants
-    //
-    /**
-     * LongTask attribution types
-     */
-    var ATTRIBUTION_TYPES = {
-      "unknown": 0,
-      "self": 1,
-      "same-origin-ancestor": 2,
-      "same-origin-descendant": 3,
-      "same-origin": 4,
-      "cross-origin-ancestor": 5,
-      "cross-origin-descendant": 6,
-      "cross-origin-unreachable": 7,
-      "multiple-contexts": 8
-    };
-
-    /**
-     * LongTask culprit attribution names
-     */
-    var CULPRIT_ATTRIBUTION_NAMES = {
-      "unknown": 0,
-      "script": 1,
-      "layout": 2
-    };
-
-    /**
-     * LongTask culprit types
-     */
-    var CULPRIT_TYPES = {
-      "unknown": 0,
-      "iframe": 1,
-      "embed": 2,
-      "object": 3
-    };
-
-    //
-    // Local Members
-    //
-
-    // PerformanceObserver
-    var perfObserver = new w.PerformanceObserver(onPerformanceObserver);
-
-    try {
-      perfObserver.observe({ type: "longtask", buffered: impl.bufferedLongTasks });
-    }
-    catch (e) {
-      // longtask not supported
-      return;
-    }
-
-    // register this type
-    t.register("longtask", COMPRESS_MODE_SMALL_NUMBERS);
-
-    // Long Tasks array
-    var longTasks = [];
-
-    // whether or not we're enabled
-    var enabled = true;
-
-    // total time of Long Tasks (not during prerendering)
-    var longTasksTime = 0;
-
-    // number of Long Tasks (not during prerendering)
-    var longTasksCount = 0;
-
-    /**
-     * Callback for the PerformanceObserver
-     */
-    function onPerformanceObserver(list) {
-      var entries, i;
-
-      if (!enabled) {
-        return;
-      }
-
-      // just capture all of the data for now, we'll analyze at the beacon
-      entries = list.getEntries();
-      Array.prototype.push.apply(longTasks, entries);
-
-      // add total time and count of long tasks
-      for (i = 0; i < entries.length; i++) {
-        // don't add if we're currently prerendering and haven't been activated
-        if (w.document.prerendering) {
-          continue;
-        }
-
-        var dur = entries[i].duration;
-
-        var actSt = BOOMR.getActivationStart();
-
-        if (actSt) {
-          // exclude the LongTask entirely if it ended prior to activationStart
-          if (actSt >= (entries[i].startTime + entries[i].duration)) {
-            continue;
-          }
-
-          // reduce any duration prior to activationStart
-          if (actSt >= entries[i].startTime) {
-            dur -= (actSt - entries[i].startTime);
-          }
-        }
-
-        longTasksTime += dur;
-        longTasksCount++;
-      }
-
-      // add to the timeline
-      t.increment("longtask", entries.length);
-    }
-
-    /**
-     * Gets the current list of tasks
-     *
-     * @returns {PerformanceEntry[]} Tasks
-     */
-    function getTasks() {
-      return longTasks;
-    }
-
-    /**
-     * Clears the Long Tasks
-     */
-    function clearTasks() {
-      longTasks = [];
-
-      longTasksTime = 0;
-      longTasksCount = 0;
-    }
-
-    /**
-     * Analyzes LongTasks
-     */
-    function analyze(startTime) {
-      var i, j, task, obj,
-          objs = [],
-          attrs = [],
-          attr;
-
-      if (longTasks.length === 0) {
-        return;
-      }
-
-      for (i = 0; i < longTasks.length; i++) {
-        task = longTasks[i];
-
-        // compress the object a bit
-        obj = {
-          s: Math.round(task.startTime).toString(36),
-          d: Math.ceil(task.duration).toString(36),
-          n: ATTRIBUTION_TYPES[task.name] ? ATTRIBUTION_TYPES[task.name] : 0
-        };
-
-        attrs = [];
-
-        for (j = 0; j < task.attribution.length; j++) {
-          attr = task.attribution[j];
-
-          // skip script/iframe with no attribution
-          if (attr.name === "script" &&
-              attr.containerType === "iframe" &&
-              !attr.containerName &&
-            !attr.containerId && !attr.containerSrc) {
-            continue;
-          }
-
-          // only use containerName if not the same as containerId
-          var containerName = attr.containerName ? attr.containerName : undefined;
-          var containerId = attr.containerId ? attr.containerId : undefined;
-
-          if (containerName === containerId) {
-            containerName = undefined;
-          }
-
-          // only use containerSrc if containerId is undefined
-          var containerSrc = containerId === undefined ? attr.containerSrc : undefined;
-
-          attrs.push({
-            a: CULPRIT_ATTRIBUTION_NAMES[attr.name] ? CULPRIT_ATTRIBUTION_NAMES[attr.name] : 0,
-            t: CULPRIT_TYPES[attr.containerType] ? CULPRIT_TYPES[attr.containerType] : 0,
-            n: containerName,
-            i: containerId,
-            s: containerSrc
-          });
-        }
-
-        if (attrs.length > 0) {
-          obj.a = attrs;
-        }
-
-        objs.push(obj);
-      }
-
-      // add data to beacon
-      impl.addToBeacon("c.lt.n", externalMetrics.longTasksCount(), true);
-      impl.addToBeacon("c.lt.tt", externalMetrics.longTasksTime());
-
-      impl.addToBeacon("c.lt", compressJson(objs));
-    }
-
-    /**
-     * Disables the monitor
-     */
-    function stop() {
-      enabled = false;
-
-      perfObserver.disconnect();
-
-      clearTasks();
-    }
-
-    /**
-     * Resets on beacon
-     */
-    function onBeacon() {
-      clearTasks();
-    }
-
-    //
-    // External metrics
-    //
-
-    /**
-     * Total time of LongTasks (ms)
-     *
-     * (excludes Long Tasks prior to Prerendered activation)
-     */
-    externalMetrics.longTasksTime = function() {
-      return longTasksTime;
-    };
-
-    /**
-     * Number of LongTasks
-     *
-     * (excludes Long Tasks prior to Prerendered activation)
-     */
-    externalMetrics.longTasksCount = function() {
-      return longTasksCount;
-    };
-
-    return {
-      getTasks: getTasks,
-      clearTasks: clearTasks,
-      analyze: analyze,
-      stop: stop,
-      onBeacon: onBeacon
-    };
-  };
-
-  /**
-   * Monitors Page Busy if LongTasks isn't supported
-   */
-  var PageBusyMonitor = function(w, t) {
-    // register this type
-    t.register("busy", COMPRESS_MODE_PERCENT);
-
-    //
-    // Constants
-    //
-
-    /**
-     * How frequently to poll (ms).
-     *
-     * IE and Edge clamp polling to the nearest 16ms.  With 32ms, we
-     * will see approximately 3 polls per 100ms.
-     */
-    var POLLING_INTERVAL = 32;
-
-    /**
-     * How much deviation from the expected time to allow (ms)
-     */
-    var ALLOWED_DEVIATION_MS = 4;
-
-    /**
-     * How often to report on Page Busy (ms)
-     */
-    var REPORT_INTERVAL = 100;
-
-    /**
-     * How many polls there were per-report
-     */
-    var POLLS_PER_REPORT =
-        Math.floor(REPORT_INTERVAL / POLLING_INTERVAL);
-
-    /**
-     * How many missed polls should we go backwards? (10 seconds worth)
-     */
-    var MAX_MISSED_REPORTS = 100;
-
-    //
-    // Local Members
-    //
-
-    // last time we ran
-    var last = BOOMR.now();
-
-    // total callbacks
-    var total = 0;
-
-    // late callbacks
-    var late = 0;
-
-    // overall total and late callbacks (reset on beacon)
-    var overallTotal = 0;
-    var overallLate = 0;
-
-    // whether or not we're enabled
-    var enabled = true;
-
-    // intervals
-    var pollInterval = false;
-    var reportInterval = false;
-
-    /**
-     * Polling interval
-     */
-    function onPoll() {
-      var now = BOOMR.now();
-      var delta = now - last;
-
-      last = now;
-
-      // if we're more than 2x the polling interval
-      // + deviation, we missed at least one period completely
-      if (delta > ((POLLING_INTERVAL * 2) + ALLOWED_DEVIATION_MS)) {
-        var missedPolls = Math.floor((delta - POLLING_INTERVAL) / POLLING_INTERVAL);
-
-        total += missedPolls;
-        late += missedPolls;
-        delta -= (missedPolls * POLLING_INTERVAL);
-      }
-
-      // total intervals increased by one
-      total++;
-
-      // late intervals increased by one if we're more than the interval + deviation
-      if (delta > (POLLING_INTERVAL + ALLOWED_DEVIATION_MS)) {
-        late++;
-      }
-    }
-
-    /**
-     * Each reporting interval, log page busy
-     */
-    function onReport() {
-      var reportTime = t.getTimeBucket();
-      var curTime = reportTime;
-      var missedReports = 0;
-
-      if (total === 0) {
-        return;
-      }
-
-      // if we had more polls than we expect in each
-      // collection period (we allow one extra for wiggle room), we
-      // must not have been able to report, so assume those periods were 100%
-      while (total > (POLLS_PER_REPORT + 1) &&
-             missedReports <= MAX_MISSED_REPORTS) {
-        t.set("busy", 100, --curTime);
-
-        // reset the period by one
-        total -= POLLS_PER_REPORT;
-        late = Math.max(late - POLLS_PER_REPORT, 0);
-
-        // this was a busy period
-        overallTotal += POLLS_PER_REPORT;
-        overallLate += POLLS_PER_REPORT;
-
-        missedReports++;
-      }
-
-      // update the total stats
-      overallTotal += total;
-      overallLate += late;
-
-      t.set("busy", Math.ceil(late / total * 100), reportTime);
-
-      // reset stats
-      total = 0;
-      late = 0;
-    }
-
-    /**
-     * Analyzes Page Busy
-     */
-    function analyze(startTime) {
-      // add data to beacon
-      impl.addToBeacon("c.b", externalMetrics.pageBusy());
-    }
-
-    /**
-     * Disables the monitor
-     */
-    function stop() {
-      enabled = false;
-
-      if (pollInterval) {
-        clearInterval(pollInterval);
-        pollInterval = false;
-      }
-
-      if (reportInterval) {
-        clearInterval(reportInterval);
-        reportInterval = false;
-      }
-    }
-
-    /**
-     * Resets on beacon
-     */
-    function onBeacon() {
-      overallTotal = 0;
-      overallLate = 0;
-    }
-
-    //
-    // External metrics
-    //
-
-    /**
-     * Total Page Busy time
-     */
-    externalMetrics.pageBusy = function() {
-      if (overallTotal === 0) {
-        return 0;
-      }
-
-      return Math.ceil(overallLate / overallTotal * 100);
-    };
-
-    //
-    // Setup
-    //
-    pollInterval = setInterval(onPoll, POLLING_INTERVAL);
-    reportInterval = setInterval(onReport, REPORT_INTERVAL);
-
-    return {
       analyze: analyze,
       stop: stop,
       onBeacon: onBeacon
@@ -3648,9 +2442,6 @@
     // Time of first interaction
     var timeToFirstInteraction = 0;
 
-    // First Input Delay
-    var firstInputDelay = null;
-
     // Interaction count
     var interactions = 0;
 
@@ -3676,10 +2467,7 @@
     var beaconMinTimeout = false;
     var beaconMaxTimeout = false;
 
-    // whether or not a SPA nav is happening
-    var isSpaNav = false;
-
-    // whether we've sent TTFI and FID already
+    // whether we've sent TTFI
     var sentTimers = false;
 
     /**
@@ -3726,11 +2514,6 @@
 
         interactionsDelay += delay;
 
-        // log first input delay
-        if (firstInputDelay === null) {
-          firstInputDelay = Math.ceil(delay);
-        }
-
         // log as a delayed interaction
         if (delay > INTERACTION_MAX_DELAY) {
           t.increment("interdly");
@@ -3749,7 +2532,7 @@
       // ms before sending the beacon, sliding the window if there are
       // more interactions, up to a max of INTERACTION_MAX_WAIT_FOR_BEACON ms.
       //
-      if (!isSpaNav && impl.afterOnloadMonitoring) {
+      if (impl.afterOnloadMonitoring) {
         // mark now as the latest interaction
         beaconEndTime = BOOMR.now();
 
@@ -3777,17 +2560,6 @@
         beaconMinTimeout = setTimeout(sendInteractionBeacon,
           INTERACTION_MIN_WAIT_FOR_BEACON);
       }
-    }
-
-    /**
-     * Fired on spa_init
-     */
-    function onSpaInit() {
-      // note we're in a SPA nav right now
-      isSpaNav = true;
-
-      // clear any interaction beacon timers
-      clearBeaconTimers();
     }
 
     /**
@@ -3835,34 +2607,16 @@
      * Analyzes Interactions
      */
     function analyze(startTime) {
-      var fid, ttfi, ET;
-
       impl.addToBeacon("c.i.dc", externalMetrics.interactionDelayed());
       impl.addToBeacon("c.i.dt", externalMetrics.interactionDelayedTime());
       impl.addToBeacon("c.i.a", externalMetrics.interactionAvgDelay());
 
-      // Only send FID and TTFI Timers once
+      // Only send TTFI Timer once
       if (!sentTimers) {
-        // defer to EventTiming's FID if available
-        ET = BOOMR.plugins.EventTiming;
+        var ttfi = externalMetrics.timeToFirstInteraction();
 
-        if (ET && ET.is_enabled()) {
-          fid = ET.metrics.firstInputDelay();
-          ttfi = ET.metrics.timeToFirstInteraction();
-        }
-
-        if (!fid && firstInputDelay !== null) {
-          fid = externalMetrics.firstInputDelay();
-        }
-
-        if (!ttfi) {
-          ttfi = externalMetrics.timeToFirstInteraction();
-        }
-
-        if (typeof fid === "number") {
-          impl.addToBeacon("c.fid", Math.ceil(fid), true);
-
-          impl.addToBeacon("c.ttfi", ttfi, true);
+        if (typeof ttfi === "number" && ttfi !== 0) {
+          impl.addToBeacon("c.ttfi", ttfi);
 
           sentTimers = true;
         }
@@ -3887,9 +2641,6 @@
 
       beaconStartTime = 0;
       beaconEndTime = 0;
-
-      // no longer in a SPA nav
-      isSpaNav = false;
 
       // if we had queued an interaction beacon, but something else is
       // firing instead, use that data
@@ -3926,21 +2677,9 @@
       return;
     };
 
-    externalMetrics.firstInputDelay = function() {
-      if (firstInputDelay !== null) {
-        return firstInputDelay;
-      }
-
-      // no data
-      return;
-    };
-
     //
     // Setup
     //
-
-    // clear interaction beacon timer if a SPA is starting
-    BOOMR.subscribe("spa_init", onSpaInit, null, impl);
 
     return {
       interact: interact,
@@ -4405,15 +3144,6 @@
     //
     // Config
     //
-    /**
-     * Whether or not to monitor longTasks
-     */
-    monitorLongTasks: true,
-
-    /**
-     * Whether or not to monitor Page Busy
-     */
-    monitorPageBusy: true,
 
     /**
      * Whether or not to monitor FPS
@@ -4452,22 +3182,10 @@
     afterOnloadMinWait: 5000,
 
     /**
-     * Number of milliseconds after onload to wait for TTI, or,
-     * false if not configured.
+     * Number of milliseconds to wait after onload before sending the beacon,
+     * or false if not configured.
      */
     waitAfterOnload: false,
-
-    /**
-     * Whether or not to wait for a call to
-     * frameworkReady() before starting TTI calculations
-     */
-    ttiWaitForFrameworkReady: false,
-
-    /**
-     * If set, wait for the specified CSS selector of hero images to have
-     * loaded before starting TTI calculations
-     */
-    ttiWaitForHeroImages: false,
 
     /**
      * Whether or not to send a detailed log of all events.
@@ -4478,11 +3196,6 @@
      * Whether or not to send a compressed timeline of events
      */
     sendTimeline: true,
-
-    /**
-     * Whether or not to inspect buffered Long Tasks (those prior to Boomerang loading)
-     */
-    bufferedLongTasks: true,
 
     /**
      * Maximum number of long entries to keep
@@ -4519,32 +3232,9 @@
     afterOnloadMonitoring: false,
 
     /**
-     * Framework Ready time, if configured
-     */
-    frameworkReady: null,
-
-    /**
      * Timeline
      */
     timeline: null,
-
-    /**
-     * TTI method used (highest accuracy):
-     * * `lt` (LongTasks)
-     * * `raf` (requestAnimationFrame)
-     * * `b` (Page Busy polling)
-     */
-    ttiMethod: null,
-
-    /**
-     * LongTaskMonitor
-     */
-    longTaskMonitor: null,
-
-    /**
-     * PageBusyMonitor
-     */
-    pageBusyMonitor: null,
 
     /**
      * FrameRateMonitor
@@ -4616,8 +3306,6 @@
      */
     monitors: [
       "timeline",
-      "longTaskMonitor",
-      "pageBusyMonitor",
       "frameRateMonitor",
       "scrollMonitor",
       "keyMonitor",
@@ -4697,13 +3385,9 @@
     onBeacon: function(edata) {
       var i;
 
-      // Three types of beacons can go out before the Page Load beacon: Early Beacon, Custom Metric and Custom Timer.
+      // Two types of beacons can go out before the Page Load beacon: Custom Metric and Custom Timer.
       // For those beacon types, we want to keep the vars for the next beacon.
-      if (edata &&
-        (
-          (typeof edata.early !== "undefined") ||
-          (edata["http.initiator"] && edata["http.initiator"].indexOf("api_custom_") === 0)
-        )) {
+      if (edata && (edata["http.initiator"] && edata["http.initiator"].indexOf("api_custom_") === 0)) {
         return;
       }
 
@@ -4769,30 +3453,10 @@
       }
 
       if (impl.waitAfterOnload) {
-        var start = BOOMR.now();
-
-        setTimeout(function checkTti() {
-          // wait for up to the defined time after onload
-          if (BOOMR.now() - start > impl.waitAfterOnload) {
-            // couldn't calculate TTI, send the beacon anyways
-            impl.complete = true;
-            BOOMR.sendBeacon();
-          }
-          else {
-            // run the TTI calculation
-            impl.timeline.analyze();
-
-            // if we got something, mark as complete and send
-            if (externalMetrics.timeToInteractive()) {
-              impl.complete = true;
-              BOOMR.sendBeacon();
-            }
-            else {
-              // poll again
-              setTimeout(checkTti, TIME_TO_INTERACTIVE_WAIT_POLL_PERIOD);
-            }
-          }
-        }, TIME_TO_INTERACTIVE_WAIT_POLL_PERIOD);
+        setTimeout(function() {
+          impl.complete = true;
+          BOOMR.sendBeacon();
+        }, impl.waitAfterOnload);
       }
       else {
         impl.complete = true;
@@ -4828,11 +3492,6 @@
     /**
      * Initializes the plugin.
      *
-     * @param {object} config Configuration
-     * @param {boolean} [config.Continuity.monitorLongTasks=true] Whether or not to
-     * monitor Long Tasks.
-     * @param {boolean} [config.Continuity.monitorPageBusy=true] Whether or not to
-     * monitor Page Busy.
      * @param {boolean} [config.Continuity.monitorFrameRate=true] Whether or not to
      * monitor Frame Rate.
      * @param {boolean} [config.Continuity.monitorInteractions=true] Whether or not to
@@ -4842,7 +3501,7 @@
      * @param {boolean} [config.Continuity.monitorLayoutShifts=true] Whether or not to
      * monitor Layout Shifts
      * @param {boolean} [config.Continuity.afterOnload=false] Whether or not to
-     * monitor Long Tasks, Page Busy, Frame Rate, interactions and Page Statistics
+     * monitor Frame Rate, interactions and Page Statistics
      * after `onload` (up to `afterOnloadMaxLength`).
      * @param {number} [config.Continuity.afterOnloadMaxLength=60000] Maximum time
      * (milliseconds) after `onload` to monitor.
@@ -4850,33 +3509,23 @@
      * time after an interaction to wait for more interactions before batching
      * the interactions into a beacon.
      * @param {boolean|number} [config.Continuity.waitAfterOnload=false] If set
-     * to a `number`, how long after `onload` to wait for Time to Interactive to
-     * happen before sending a beacon (without TTI).
-     * @param {boolean} [config.Continuity.ttiWaitForFrameworkReady=false] Whether
-     * or not to wait for {@link BOOMR.plugins.Continuity.frameworkReady} before
-     * Visually Ready (and thus Time to Interactive) can happen.
-     * @param {boolean|string} [config.Continuity.ttiWaitForHeroImages=false] If
-     * set to a `string`, the CSS selector will wait until the specified images
-     * have been loaded before Visually Ready (and thus Time to Interactive) can happen.
+     * to a `number`, how long to wait after `onload` before sending a beacon.
      * @param {boolean} [config.Continuity.sendLog=true] Whether or not to
      * send the event log with each beacon.
      * @param {number} [config.Continuity.logMaxEntries=100] How many log
      * entries to keep.
      * @param {boolean} [config.Continuity.sendTimeline=true] Whether or not to
      * send the timeline with each beacon.
-     * @param {boolean} [config.Continuity.bufferedLongTasks=true] Whether or not to
-     * inspect buffered Long Tasks (those prior to Boomerang loading)
      *
      * @returns {@link BOOMR.plugins.Continuity} The Continuity plugin for chaining
      * @memberof BOOMR.plugins.Continuity
      */
     init: function(config) {
       BOOMR.utils.pluginConfig(impl, config, "Continuity",
-        ["monitorLongTasks", "monitorPageBusy", "monitorFrameRate", "monitorInteractions",
+        ["monitorFrameRate", "monitorInteractions",
           "monitorStats", "afterOnload", "afterOnloadMaxLength", "afterOnloadMinWait",
-          "waitAfterOnload", "ttiWaitForFrameworkReady", "ttiWaitForHeroImages",
-          "sendLog", "logMaxEntries", "sendTimeline", "monitorLayoutShifts",
-          "bufferedLongTasks"]);
+          "waitAfterOnload",
+          "sendLog", "logMaxEntries", "sendTimeline", "monitorLayoutShifts"]);
 
       if (impl.initialized) {
         return this;
@@ -4892,43 +3541,11 @@
       //
       if (BOOMR.window) {
         //
-        // LongTasks
-        //
-        if (impl.monitorLongTasks &&
-            BOOMR.window.PerformanceObserver &&
-            BOOMR.window.PerformanceLongTaskTiming) {
-          impl.longTaskMonitor = new LongTaskMonitor(BOOMR.window, impl.timeline);
-
-          impl.ttiMethod = "lt";
-        }
-
-        //
         // FPS
         //
         if (impl.monitorFrameRate &&
             typeof BOOMR.window.requestAnimationFrame === "function") {
           impl.frameRateMonitor = new FrameRateMonitor(BOOMR.window, impl.timeline);
-
-          if (!impl.ttiMethod) {
-            impl.ttiMethod = "raf";
-          }
-        }
-
-        //
-        // Page Busy (if LongTasks aren't supported or aren't enabled)
-        //
-        if (impl.monitorPageBusy &&
-          BOOMR.window &&
-          (!BOOMR.window.PerformanceObserver || !BOOMR.window.PerformanceLongTaskTiming || !impl.monitorLongTasks) &&
-          // Don't use Page Busy for Firefox, as setInterval is de-prioritized during Page Load
-          // https://bugzilla.mozilla.org/show_bug.cgi?id=1270059
-          (BOOMR.window.navigator &&
-            (BOOMR.window.navigator.userAgentData || !BOOMR.window.navigator.userAgent.match(/Firefox\//)))) {
-          impl.pageBusyMonitor = new PageBusyMonitor(BOOMR.window, impl.timeline);
-
-          if (!impl.ttiMethod) {
-            impl.ttiMethod = "b";
-          }
         }
 
         //
@@ -4962,7 +3579,6 @@
 
       // add epoch and polling method to every beacon
       BOOMR.addVar("c.e", epoch.toString(36));
-      BOOMR.addVar("c.tti.m", impl.ttiMethod);
 
       // event handlers
       BOOMR.subscribe("before_beacon", impl.onBeforeBeacon, null, impl);
@@ -4980,17 +3596,7 @@
      * @memberof BOOMR.plugins.Continuity
      */
     is_complete: function(vars) {
-      // allow error and early beacons to go through even if we're not complete
-      return impl.complete || (vars && (vars["http.initiator"] === "error" || typeof vars.early !== "undefined"));
-    },
-
-    /**
-     * Signal that the framework is ready
-     *
-     * @memberof BOOMR.plugins.Continuity
-     */
-    frameworkReady: function() {
-      impl.frameworkReady = BOOMR.now();
+      return impl.complete;
     },
 
     // external metrics
@@ -5001,7 +3607,6 @@
     decompressBucketLog: decompressBucketLog,
     decompressBucketLogNumber: decompressBucketLogNumber,
     decompressLog: decompressLog,
-    determineTti: determineTti,
     compressClsScore: compressClsScore,
     decompressClsScore: decompressClsScore,
     compressClsSources: compressClsSources,

@@ -650,6 +650,34 @@
     done();
   };
 
+  // Compare the average with the recorded frames, including on high refresh rate displays.
+  t.validateFrameRate = function(beacon) {
+    var buckets = BOOMR.plugins.Continuity.decompressBucketLog(beacon["c.t.fps"]);
+    var frames = 0;
+    var fps = parseInt(beacon["c.f"], 10);
+
+    for (var i = 0; i < buckets.length; i++) {
+      frames += buckets[i] || 0;
+    }
+
+    assert.operator(fps, ">", 0);
+    assert.closeTo(fps, frames * 1000 / parseInt(beacon["c.f.d"], 10), 1);
+  };
+
+  // Basicrum keeps Continuity enabled without TTI, FID, Long Tasks or Page Busy.
+  t.validateBasicrumContinuity = function(beacon) {
+    var omitted = [
+      "c.tti", "c.tti.m", "c.tti.vr", "c.tti.fr", "c.tti.hi", "c.fid",
+      "c.lt", "c.lt.n", "c.lt.tt", "c.t.longtask", "c.b", "c.t.busy"
+    ];
+
+    assert.isDefined(beacon["c.e"], "Continuity should still report its epoch");
+
+    for (var i = 0; i < omitted.length; i++) {
+      assert.isUndefined(beacon[omitted[i]], "Unexpected metric " + omitted[i]);
+    }
+  };
+
   t.validateBeaconWasSent = function(done) {
     var tf = BOOMR.plugins.TestFramework;
 

@@ -9,69 +9,13 @@ describe("e2e/21-continuity/06-longtasks-after-load", function() {
     t.ensureBeaconCount(done, 2);
   });
 
-  it("Should have set the LongTask count (c.lt.n) (if LongTasks are supported)", function() {
-    if (!t.isLongTasksSupported()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.lt.n"]);
-    assert.operator(parseInt(b["c.lt.n"], 10), ">=", 1);
+  it("Should report Continuity data without Long Tasks", function() {
+    t.validateBasicrumContinuity(tf.beacons[0]);
+    t.validateBasicrumContinuity(tf.beacons[1]);
   });
 
-  it("Should have set the LongTask time (c.lt.tt) (if LongTasks are supported)", function() {
-    if (!t.isLongTasksSupported()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.lt.tt"]);
-    assert.operator(parseInt(b["c.lt.tt"], 10), ">", 1500);
-    assert.operator(parseInt(b["c.lt.tt"], 10), "<=", 3000);
-  });
-
-  it("Should have set the LongTask data (c.lt) start time for the first task (if LongTasks are supported)", function() {
-    if (!t.isLongTasksSupported()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    var ltData = BOOMR.utils.Compression.jsUrlDecompress(b["c.lt"])[0];
-
-    assert.operator(parseInt(ltData.s, 36), ">=",
-      performance.timing.loadEventStart - performance.timing.navigationStart);
-  });
-
-  it("Should have set the LongTask data (c.lt) duration for the first task (if LongTasks are supported)", function() {
-    if (!t.isLongTasksSupported()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    var ltData = BOOMR.utils.Compression.jsUrlDecompress(b["c.lt"])[0];
-
-    assert.operator(parseInt(ltData.d, 36), ">=", 1500);
-    assert.operator(parseInt(ltData.d, 36), "<=", 3000);
-  });
-
-  it("Should have set the LongTask data (c.lt) type for the first task (if LongTasks are supported)", function() {
-    if (!t.isLongTasksSupported()) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    var ltData = BOOMR.utils.Compression.jsUrlDecompress(b["c.lt"])[0];
-
-    assert.equal(ltData.n, "1");
-  });
-
-  it("Should have the LongTask timeline (c.t.longtask) (if LongTasks are supported)", function() {
-    if (!t.isLongTasksSupported()) {
+  it("Should still report the frame rate timeline when requestAnimationFrame is supported", function() {
+    if (!window.requestAnimationFrame) {
       return this.skip();
     }
 

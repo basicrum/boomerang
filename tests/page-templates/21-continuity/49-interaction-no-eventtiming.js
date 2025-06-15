@@ -59,10 +59,7 @@ describe("e2e/21-continuity/49-interaction-no-eventtiming", function() {
     }
   });
 
-  it("Should have First Input Delay (c.fid)", function() {
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.fid"]);
-    assert.operator(parseInt(b["c.fid"], 10), ">=", 19); // we had a 20ms busy wait, allow for some fuzzing
+  it("Should omit First Input Delay (c.fid)", function() {
+    assert.isUndefined(tf.lastBeacon()["c.fid"]);
   });
 });
