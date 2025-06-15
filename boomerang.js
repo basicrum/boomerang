@@ -2631,6 +2631,7 @@ BOOMR_check_doc_domain();
             /\[native code\]/.test(String(fn));
       },
 
+      /* BEGIN_XHR_UTILS */
       /**
        * Overwrites a function on the specified object.
        *
@@ -2670,6 +2671,7 @@ BOOMR_check_doc_domain();
         obj[functionName] = newFn;
       },
 
+      /* END_XHR_UTILS */
       /**
        * Determines if the given input is an Integer.
        * Relies on standard Number.isInteger() function that available
@@ -4927,6 +4929,7 @@ BOOMR_check_doc_domain();
       return result;
     },
 
+    /* BEGIN_XHR_UTILS */
     /**
      * Gets the latest ResourceTiming entry for the specified URL.
      *
@@ -4973,6 +4976,7 @@ BOOMR_check_doc_domain();
       }
     },
 
+    /* END_XHR_UTILS */
     /**
      * Determines whether beacon data is for a Page Load beacon, or not.
      *

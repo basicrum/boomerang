@@ -12,6 +12,18 @@ describe("BOOMR exports", function() {
     assert.isObject(BOOMR.utils);
   });
 
+  if (BOOMR.plugins.AutoXHR || BOOMR.plugins.Errors) {
+    it("Should include the native override helper for AutoXHR and Errors", function() {
+      assert.isFunction(BOOMR.utils.overwriteNative);
+    });
+  }
+
+  if (BOOMR.plugins.AutoXHR) {
+    it("Should include the resource timing helper for AutoXHR", function() {
+      assert.isFunction(BOOMR.getResourceTiming);
+    });
+  }
+
   it("Should have an existing BOOMR.version String", function() {
     assert.isString(BOOMR.version);
   });

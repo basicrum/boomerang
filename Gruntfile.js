@@ -154,6 +154,7 @@ function getConfig() {
 
   // default plugins
   var plugins = grunt.file.readJSON("plugins.json");
+  var pluginFiles;
 
   // allow overwriting with user plugins (plugins.user.json)
   try {
@@ -179,13 +180,19 @@ function getConfig() {
     grunt.log.ok("Building flavor: " + buildFlavor + " with " + plugins.flavors[buildFlavor].plugins.length +
       " plugins: " + JSON.stringify(plugins.flavors[buildFlavor].plugins));
 
-    src.push(plugins.flavors[buildFlavor].plugins);
+    pluginFiles = plugins.flavors[buildFlavor].plugins;
 
     buildRevision = plugins.flavors[buildFlavor].revision;
   }
   else {
-    src.push(plugins.plugins);
+    pluginFiles = plugins.plugins;
   }
+
+  src.push(pluginFiles);
+
+  // Only AutoXHR and Errors need the native override and resource timing helpers.
+  var needsXhrUtils = pluginFiles.indexOf("plugins/auto-xhr.js") !== -1 ||
+    pluginFiles.indexOf("plugins/errors.js") !== -1;
 
   // always the last plugin
   src.push(path.join(pluginsDir, "zzz-last-plugin.js"));
@@ -615,6 +622,15 @@ function getConfig() {
       }
     },
     strip_code: {
+      "xhr-utils": {
+        files: needsXhrUtils ? [] : [{
+          src: [buildRelease, buildDebug, buildTest]
+        }],
+        options: {
+          start_comment: "BEGIN_XHR_UTILS",
+          end_comment: "END_XHR_UTILS"
+        }
+      },
       debug: {
         files: [{
           src: buildRelease
@@ -1375,7 +1391,8 @@ module.exports = function() {
       "string-replace:release",
       "!strip_code:debug",
       "!strip_code:debug-log",
-      "!strip_code:prod"
+      "!strip_code:prod",
+      "!strip_code:xhr-utils"
     ],
 
     // metrics to generate
