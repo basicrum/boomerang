@@ -7,16 +7,43 @@ describe("BOOMR.utils cookies", function() {
   var cookieName = "myCookie";
 
   describe("BOOMR.utils.findCookieDomain()", function() {
-    it("Should try the next label when the browser rejects co.uk", function() {
+    it("Should skip probes for known suffixes and keep each store on its own domain", function() {
+      var calls = 0;
+
+      function probe() {
+        calls++;
+
+        return true;
+      }
+
+      assert.strictEqual(BOOMR.utils.findCookieDomain("WWW.Example.co.uk", probe), "example.co.uk");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("checkout.example.co.uk", probe), "example.co.uk");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.a.com.au.", probe), "a.com.au.");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("a.wordpress.com", probe), "a.wordpress.com");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("b.wordpress.com", probe), "b.wordpress.com");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("shop.myshopify.com", probe), "shop.myshopify.com");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.a.mybigcommerce.com", probe), "a.mybigcommerce.com");
+      assert.strictEqual(calls, 0);
+    });
+
+    it("Should only match complete suffix labels", function() {
+      var domain = BOOMR.utils.findCookieDomain("shop.notwordpress.com", function() {
+        return true;
+      });
+
+      assert.strictEqual(domain, "notwordpress.com");
+    });
+
+    it("Should try the next label when the browser rejects an unlisted suffix", function() {
       var tried = [],
-          domain = BOOMR.utils.findCookieDomain("WWW.Example.co.uk", function(candidate) {
+          domain = BOOMR.utils.findCookieDomain("www.example.co.il", function(candidate) {
             tried.push(candidate);
 
-            return candidate === "example.co.uk";
+            return candidate === "example.co.il";
           });
 
-      assert.deepEqual(tried, ["co.uk", "example.co.uk"]);
-      assert.strictEqual(domain, "example.co.uk");
+      assert.deepEqual(tried, ["co.il", "example.co.il"]);
+      assert.strictEqual(domain, "example.co.il");
     });
 
     it("Should stop at the first writable parent", function() {
@@ -28,11 +55,11 @@ describe("BOOMR.utils cookies", function() {
     });
 
     it("Should fall back to the full hostname when the parent is a public suffix", function() {
-      var domain = BOOMR.utils.findCookieDomain("example.co.uk", function() {
+      var domain = BOOMR.utils.findCookieDomain("example.co.il", function() {
         return false;
       });
 
-      assert.strictEqual(domain, "example.co.uk");
+      assert.strictEqual(domain, "example.co.il");
     });
 
     it("Should skip probes for IP addresses and hosts with no candidate parents", function() {
@@ -72,12 +99,12 @@ describe("BOOMR.utils cookies", function() {
 
     it("Should stop when cookie access throws", function() {
       var calls = 0,
-          domain = BOOMR.utils.findCookieDomain("www.example.co.uk", function() {
+          domain = BOOMR.utils.findCookieDomain("www.example.co.il", function() {
             calls++;
             throw new Error("Cookie access denied");
           });
 
-      assert.strictEqual(domain, "www.example.co.uk");
+      assert.strictEqual(domain, "www.example.co.il");
       assert.strictEqual(calls, 1);
     });
   });

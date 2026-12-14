@@ -447,6 +447,22 @@ BOOMR_check_doc_domain();
     // Use the current host until init() resolves the shared cookie domain.
     site_domain: w.location.hostname.toLowerCase(),
 
+    // Keep one site label above these suffixes, even if the browser accepts a wider cookie.
+    KNOWN_2LDS: [
+      // Common country-code suffixes
+      "co.in", "co.jp", "co.kr", "co.nz", "co.uk", "co.za", "org.uk",
+      "com.ar", "com.au", "com.br", "com.cn", "com.mx", "com.sg", "com.tr",
+
+      // Shared storefront and CMS domains, including ones outside the Public Suffix List
+      "bigcartel.com", "company.site", "ghost.io", "mybigcommerce.com", "myshopify.com",
+      "shoplightspeed.com", "shopware.shop", "shopware.store", "square.site", "squarespace.com",
+      "webflow.io", "webshopapp.com", "weebly.com", "wixsite.com", "wordpress.com", "wpcomstaging.com",
+      "wpengine.com", "wpenginepowered.com",
+
+      // Hosted sites
+      "blogspot.com", "github.io", "netlify.app", "pages.dev", "vercel.app"
+    ],
+
     // User's IP address determined on the server.  Used for the BW cookie.
     user_ip: "",
 
@@ -1476,7 +1492,8 @@ BOOMR_check_doc_domain();
       },
 
       /**
-       * Find the broadest writable parent, falling back to the current host.
+       * Resolve known suffixes directly. For other hosts, find the broadest
+       * writable parent, falling back to the current host.
        *
        * @param {string} hostname Current hostname
        * @param {function} tryDomain Tests whether a domain accepts cookies
@@ -1495,13 +1512,21 @@ BOOMR_check_doc_domain();
 
         labels = hostname.split(".");
 
-        // Start with two labels. Preserve a trailing dot without counting it.
-        first = labels[labels.length - 1] ? 2 : 3;
+        // Index of the last two labels. Preserve a trailing dot without counting it.
+        first = labels.length - (labels[labels.length - 1] ? 2 : 3);
+
+        if (first <= 0) {
+          return hostname;
+        }
+
+        if (BOOMR.utils.inArray(labels[first] + "." + labels[first + 1], impl.KNOWN_2LDS)) {
+          return labels.slice(first - 1).join(".");
+        }
 
         try {
           // Limit synchronous writes when cookies are blocked.
-          for (i = first; i < labels.length && i < first + 5; i++) {
-            domain = labels.slice(-i).join(".");
+          for (i = first; i > 0 && i > first - 5; i--) {
+            domain = labels.slice(i).join(".");
 
             if (tryDomain(domain)) {
               return domain;
@@ -3028,7 +3053,8 @@ BOOMR_check_doc_domain();
      * @param {boolean} config.beacon_url_force_https Forces protocol-relative Beacon URLs to HTTPS
      * @param {string} config.beacon_type `GET`, `POST` or `AUTO`
      * @param {string} [config.site_domain] The domain that all cookies should be set on
-     * When omitted, the first init() briefly tests parent domains before plugins run.
+     * When omitted, the first init() resolves known suffixes directly and briefly
+     * tests parent domains for other hosts before plugins run.
      * Set this explicitly to limit which subdomains share cookies or to skip detection.
      * Set this to a falsy value to disable all cookies.
      * @param {boolean} [config.strip_query_string] Whether or not to strip query strings from all URLs
