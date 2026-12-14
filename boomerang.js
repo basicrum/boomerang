@@ -400,6 +400,86 @@ BOOMR_check_doc_domain();
     visibilityChange = "webkitvisibilitychange";
   }
 
+  // Keep one site label above these suffixes, even if the browser accepts a wider cookie.
+  var KNOWN_2LDS = {
+    // Common country-code suffixes
+    "co.id": 1,
+    "co.il": 1,
+    "co.in": 1,
+    "co.jp": 1,
+    "co.kr": 1,
+    "co.nz": 1,
+    "co.th": 1,
+    "co.uk": 1,
+    "co.za": 1,
+    "org.uk": 1,
+    "com.ar": 1,
+    "com.au": 1,
+    "com.br": 1,
+    "com.cn": 1,
+    "com.hk": 1,
+    "com.mx": 1,
+    "com.pl": 1,
+    "com.sg": 1,
+    "com.tr": 1,
+
+    // Shared storefront and CMS domains, including ones outside the Public Suffix List
+    "bigcartel.com": 1,
+    "company.site": 1,
+    "ghost.io": 1,
+    "mybigcommerce.com": 1,
+    "myshopify.com": 1,
+    "shoplightspeed.com": 1,
+    "shopware.shop": 1,
+    "shopware.store": 1,
+    "square.site": 1,
+    "squarespace.com": 1,
+    "webflow.io": 1,
+    "webshopapp.com": 1,
+    "weebly.com": 1,
+    "wixsite.com": 1,
+    "wordpress.com": 1,
+    "wpcomstaging.com": 1,
+    "wpengine.com": 1,
+    "wpenginepowered.com": 1,
+
+    // Hosted sites
+    "blogspot.com": 1,
+    "github.io": 1,
+    "netlify.app": 1,
+    "pages.dev": 1,
+    "vercel.app": 1
+  };
+
+  /**
+   * Use the last two labels unless the site needs a more specific scope.
+   *
+   * @param {string} hostname Current hostname
+   * @returns {string} Domain to use for cookies
+   * @memberof BOOMR.utils
+   */
+  function findCookieDomain(hostname) {
+    var domain, dot;
+
+    hostname = hostname.toLowerCase();
+
+    // Never try a suffix of an IP address.
+    if (/^[0-9.]+$|:/.test(hostname)) {
+      return hostname;
+    }
+
+    // Preserve the root dot when the browser supplies an absolute hostname.
+    dot = hostname.slice(-1) === "." ? "." : "";
+    hostname = hostname.replace(/\.$/, "");
+    domain = hostname.replace(/.*?([^.]+\.[^.]+)\.?$/, "$1");
+
+    if (KNOWN_2LDS.hasOwnProperty(domain)) {
+      domain = hostname.split(".").slice(-3).join(".");
+    }
+
+    return domain + dot;
+  }
+
   //
   // Internal implementation (impl)
   //
@@ -448,13 +528,8 @@ BOOMR_check_doc_domain();
     // Disables navigator.sendBeacon() support
     beacon_disable_sendbeacon: false,
 
-    // Strip out everything except last two parts of hostname.
-    // This doesn't work well for domains that end with a country tld,
-    // but we allow the developer to override site_domain for that.
     // You can disable all cookies by setting site_domain to a falsy value.
-    site_domain: w.location.hostname.
-      replace(/.*?([^.]+\.[^.]+)\.?$/, "$1").
-      toLowerCase(),
+    site_domain: findCookieDomain(w.location.hostname),
 
     // User's IP address determined on the server.  Used for the BW cookie.
     user_ip: "",
@@ -1498,6 +1573,8 @@ BOOMR_check_doc_domain();
           return cookies.substring(i, cookies.indexOf(";", i)).replace(/^"/, "").replace(/"$/, "");
         }
       },
+
+      findCookieDomain: findCookieDomain,
 
       /**
        * Sets the cookie named `name` to the serialized value of `subcookies`.
@@ -3075,10 +3152,8 @@ BOOMR_check_doc_domain();
      * @param {string} [config.beacon_type="AUTO"] `GET`, `POST` or `AUTO`
      * @param {boolean} [config.strip_basic_auth=true] Whether or not to strip authentication data from all URLs
      * @param {string} [config.site_domain=(auto detected)] The domain that all cookies should be set on
-     * Boomerang will try to auto-detect this, but unless your site is of the
-     * `foo.com` format, it will probably get it wrong. It's a good idea
-     * to set this to whatever part of your domain you'd like to share
-     * bandwidth and performance measurements across.
+     * Defaults to the last two hostname labels, with exceptions for known suffixes.
+     * Set this explicitly for unlisted public suffixes or to limit cookie sharing.
      * Set this to a falsy value to disable all cookies.
      * @param {boolean} [config.strip_query_string=false] Whether or not to strip query strings from all URLs
      *   (e.g. `u`, `pgu`, etc.)
