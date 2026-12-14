@@ -450,8 +450,8 @@ BOOMR_check_doc_domain();
     // Keep one site label above these suffixes, even if the browser accepts a wider cookie.
     KNOWN_2LDS: [
       // Common country-code suffixes
-      "co.in", "co.jp", "co.kr", "co.nz", "co.uk", "co.za", "org.uk",
-      "com.ar", "com.au", "com.br", "com.cn", "com.mx", "com.sg", "com.tr",
+      "co.id", "co.il", "co.in", "co.jp", "co.kr", "co.nz", "co.th", "co.uk", "co.za", "org.uk",
+      "com.ar", "com.au", "com.br", "com.cn", "com.hk", "com.mx", "com.pl", "com.sg", "com.tr",
 
       // Shared storefront and CMS domains, including ones outside the Public Suffix List
       "bigcartel.com", "company.site", "ghost.io", "mybigcommerce.com", "myshopify.com",
@@ -1492,16 +1492,14 @@ BOOMR_check_doc_domain();
       },
 
       /**
-       * Resolve known suffixes directly. For other hosts, find the broadest
-       * writable parent, falling back to the current host.
+       * Use the last two labels unless the site needs a more specific scope.
        *
        * @param {string} hostname Current hostname
-       * @param {function} tryDomain Tests whether a domain accepts cookies
        * @returns {string} Domain to use for cookies
        * @memberof BOOMR.utils
        */
-      findCookieDomain: function(hostname, tryDomain) {
-        var labels, first, domain, i;
+      findCookieDomain: function(hostname) {
+        var domain, dot;
 
         hostname = hostname.toLowerCase();
 
@@ -1510,34 +1508,20 @@ BOOMR_check_doc_domain();
           return hostname;
         }
 
-        labels = hostname.split(".");
+        // Preserve the root dot when the browser supplies an absolute hostname.
+        dot = hostname.slice(-1) === "." ? "." : "";
+        hostname = hostname.replace(/\.$/, "");
+        domain = hostname.replace(/.*?([^.]+\.[^.]+)\.?$/, "$1");
 
-        // Index of the last two labels. Preserve a trailing dot without counting it.
-        first = labels.length - (labels[labels.length - 1] ? 2 : 3);
-
-        if (first <= 0) {
-          return hostname;
+        if (BOOMR.utils.inArray(domain, impl.KNOWN_2LDS)) {
+          domain = hostname.split(".").slice(-3).join(".");
+        }
+        else if (domain === "magentosite.cloud") {
+          // Adobe Commerce uses <environment>.<region>.magentosite.cloud.
+          domain = hostname.split(".").slice(-4).join(".");
         }
 
-        if (BOOMR.utils.inArray(labels[first] + "." + labels[first + 1], impl.KNOWN_2LDS)) {
-          return labels.slice(first - 1).join(".");
-        }
-
-        try {
-          // Limit synchronous writes when cookies are blocked.
-          for (i = first; i > 0 && i > first - 5; i--) {
-            domain = labels.slice(i).join(".");
-
-            if (tryDomain(domain)) {
-              return domain;
-            }
-          }
-        }
-        catch (err) {
-          // Cookie access can throw in a sandboxed frame.
-        }
-
-        return hostname;
+        return domain + dot;
       },
 
       /**
@@ -3053,9 +3037,8 @@ BOOMR_check_doc_domain();
      * @param {boolean} config.beacon_url_force_https Forces protocol-relative Beacon URLs to HTTPS
      * @param {string} config.beacon_type `GET`, `POST` or `AUTO`
      * @param {string} [config.site_domain] The domain that all cookies should be set on
-     * When omitted, the first init() resolves known suffixes directly and briefly
-     * tests parent domains for other hosts before plugins run.
-     * Set this explicitly to limit which subdomains share cookies or to skip detection.
+     * Defaults to the last two hostname labels, with exceptions for known suffixes.
+     * Set this explicitly for unlisted public suffixes or to limit cookie sharing.
      * Set this to a falsy value to disable all cookies.
      * @param {boolean} [config.strip_query_string] Whether or not to strip query strings from all URLs
      *   (e.g. `u`, `pgu`, etc.)
@@ -3098,21 +3081,6 @@ BOOMR_check_doc_domain();
             "no_unload"
           ];
 
-      // Test a parent domain without populating the application's cookie cache.
-      function tryDomain(domain) {
-        var name = "test_boomr_" + BOOMR.utils.generateId(8),
-            scope = "; path=/; domain=" + domain;
-
-        d.cookie = name + "=1" + scope + "; max-age=10";
-
-        try {
-          return BOOMR.utils.getRawCookie(name) === "1";
-        }
-        finally {
-          d.cookie = name + "=" + scope + "; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-        }
-      }
-
       /* BEGIN_DEBUG */
       BOOMR.utils.mark("init:start");
       /* END_DEBUG */
@@ -3152,7 +3120,7 @@ BOOMR_check_doc_domain();
       }
       else if (!impl.handlers_attached && this.session.domain === impl.site_domain &&
           w.navigator.cookieEnabled !== false) {
-        this.session.domain = this.utils.findCookieDomain(impl.site_domain, tryDomain);
+        this.session.domain = this.utils.findCookieDomain(impl.site_domain);
       }
 
       if (BOOMR.session.enabled && typeof BOOMR.session.ID === "undefined") {

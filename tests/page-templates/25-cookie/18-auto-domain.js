@@ -31,10 +31,9 @@ describe("e2e/25-cookie/18-auto-domain", function() {
     document.body.removeChild(frame);
   });
 
-  it("Should resolve the domain and clean up before plugins initialize", function() {
+  it("Should resolve the domain before plugins initialize", function() {
     var observer = BOOMR.plugins.DomainObserver;
 
-    assert.isFalse(observer.hasProbe);
     assert.equal(observer.domain, BOOMR.session.domain);
 
     if (location.hostname === "www.example.co.uk") {
