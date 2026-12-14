@@ -7,15 +7,9 @@ describe("BOOMR.utils cookies", function() {
   var cookieName = "myCookie";
 
   describe("BOOMR.utils.findCookieDomain()", function() {
-    var findCookieDomain;
-
-    before(function() {
-      findCookieDomain = BOOMR.utils.findCookieDomain;
-    });
-
     it("Should try the next label when the browser rejects co.uk", function() {
       var tried = [],
-          domain = findCookieDomain("WWW.Example.co.uk", function(candidate) {
+          domain = BOOMR.utils.findCookieDomain("WWW.Example.co.uk", function(candidate) {
             tried.push(candidate);
 
             return candidate === "example.co.uk";
@@ -26,7 +20,7 @@ describe("BOOMR.utils cookies", function() {
     });
 
     it("Should keep an existing narrower domain", function() {
-      var domain = findCookieDomain("www.shop.example.com", function() {
+      var domain = BOOMR.utils.findCookieDomain("www.shop.example.com", function() {
         return true;
       }, ".SHOP.EXAMPLE.COM");
 
@@ -34,7 +28,7 @@ describe("BOOMR.utils cookies", function() {
     });
 
     it("Should ignore a previous domain that is not an ancestor", function() {
-      var domain = findCookieDomain("www.mystore.example.com", function() {
+      var domain = BOOMR.utils.findCookieDomain("www.mystore.example.com", function() {
         return true;
       }, "store.example.com");
 
@@ -46,13 +40,13 @@ describe("BOOMR.utils cookies", function() {
         return true;
       }
 
-      assert.strictEqual(findCookieDomain("127.0.0.1", accept), "127.0.0.1");
-      assert.strictEqual(findCookieDomain("[::1]", accept), "[::1]");
-      assert.strictEqual(findCookieDomain("localhost", accept), "localhost");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("127.0.0.1", accept), "127.0.0.1");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("[::1]", accept), "[::1]");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("localhost", accept), "localhost");
     });
 
     it("Should preserve a trailing dot", function() {
-      var domain = findCookieDomain("www.example.com.", function() {
+      var domain = BOOMR.utils.findCookieDomain("www.example.com.", function() {
         return true;
       });
 
@@ -62,7 +56,7 @@ describe("BOOMR.utils cookies", function() {
     it("Should limit failed writes and try the full hostname last", function() {
       var tried = [],
           host = "a.b.c.d.e.f.g.example.com",
-          domain = findCookieDomain(host, function(candidate) {
+          domain = BOOMR.utils.findCookieDomain(host, function(candidate) {
             tried.push(candidate);
 
             return false;
@@ -74,7 +68,7 @@ describe("BOOMR.utils cookies", function() {
     });
 
     it("Should stop when cookie access throws", function() {
-      var domain = findCookieDomain("www.example.com", function() {
+      var domain = BOOMR.utils.findCookieDomain("www.example.com", function() {
         throw new Error("Cookie access denied");
       });
 
