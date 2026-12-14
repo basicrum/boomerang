@@ -444,13 +444,8 @@ BOOMR_check_doc_domain();
     // Disables navigator.sendBeacon() support
     beacon_disable_sendbeacon: false,
 
-    // The last two labels are a first guess until setCookie verifies the domain.
-    // An explicit site_domain overrides discovery. A falsy value disables cookies.
-    autoCookieDomain: true,
-    rtCookie: "RT",
-    site_domain: w.location.hostname.
-      replace(/.*?([^.]+\.[^.]+)\.?$/, "$1").
-      toLowerCase(),
+    // Use the current host until init() resolves the shared cookie domain.
+    site_domain: w.location.hostname.toLowerCase(),
 
     // User's IP address determined on the server.  Used for the BW cookie.
     user_ip: "",
@@ -1481,54 +1476,43 @@ BOOMR_check_doc_domain();
       },
 
       /**
-       * Try the existing cookie scope or the last two labels, then more specific domains.
+       * Find the broadest writable parent, falling back to the current host.
        *
        * @param {string} hostname Current hostname
-       * @param {function} tryDomain Writes and verifies the cookie
-       * @param {string} [previousDomain] Domain saved in RT
-       * @returns {string|null} First writable domain, or null if all writes failed
+       * @param {function} tryDomain Tests whether a domain accepts cookies
+       * @returns {string} Domain to use for cookies
        * @memberof BOOMR.utils
        */
-      findCookieDomain: function(hostname, tryDomain, previousDomain) {
-        var labels, start, domain, i;
-
-        if (!hostname || typeof hostname !== "string" || typeof tryDomain !== "function") {
-          return null;
-        }
+      findCookieDomain: function(hostname, tryDomain) {
+        var labels, first, domain, i;
 
         hostname = hostname.toLowerCase();
-        labels = hostname.split(".");
-        // Ignore a trailing dot when counting labels, but keep it on the cookie.
-        start = labels.length - (labels[labels.length - 1] ? 2 : 3);
 
+        // Never try a suffix of an IP address.
         if (/^[0-9.]+$|:/.test(hostname)) {
-          start = 0;
+          return hostname;
         }
-        else if (typeof previousDomain === "string" && previousDomain) {
-          // A saved scope must match whole labels of this hostname.
-          domain = previousDomain.toLowerCase().replace(/^\./, "");
-          i = labels.length - domain.split(".").length;
 
-          if (i >= 0 && i < start && labels.slice(i).join(".") === domain) {
-            start = i;
-          }
-        }
+        labels = hostname.split(".");
+
+        // Start with two labels. Preserve a trailing dot without counting it.
+        first = labels[labels.length - 1] ? 2 : 3;
 
         try {
-          // Limit synchronous writes to five parents and the full hostname.
-          for (i = start; i > 0 && i > start - 5; i--) {
-            domain = labels.slice(i).join(".");
+          // Limit synchronous writes when cookies are blocked.
+          for (i = first; i < labels.length && i < first + 5; i++) {
+            domain = labels.slice(-i).join(".");
 
             if (tryDomain(domain)) {
               return domain;
             }
           }
-
-          return tryDomain(hostname) ? hostname : null;
         }
         catch (err) {
-          return null;
+          // Cookie access can throw in a sandboxed frame.
         }
+
+        return hostname;
       },
 
       /**
@@ -1549,27 +1533,7 @@ BOOMR_check_doc_domain();
        * @memberof BOOMR.utils
        */
       setCookie: function(name, subcookies, max_age) {
-        var value, nameval, savedval, c, exp, previous, domain, rtCookie, match,
-            discover = impl.autoCookieDomain && BOOMR.session.domain === impl.site_domain &&
-              (typeof max_age !== "number" || max_age > 0);
-
-        function tryDomain(candidate) {
-          // RT already copied the provisional domain into dm.
-          if (name === rtCookie && subcookies && subcookies.dm === BOOMR.session.domain) {
-            value = value.replace(/(^|&)dm=[^&]*/, "$1dm=" + encodeURIComponent(candidate));
-            c[0] = name + "=\"" + value + "\"";
-
-            if (c[0].length >= 500) {
-              return false;
-            }
-          }
-
-          c[2] = "domain=" + candidate;
-          d.cookie = c.join("; ");
-          savedval = BOOMR.utils.getRawCookie(name);
-
-          return savedval === value;
-        }
+        var value, nameval, savedval, c, exp;
 
         if (!name || !BOOMR.session.domain || typeof subcookies === "undefined") {
           BOOMR.debug("Invalid parameters or site domain: " + name + "/" + subcookies + "/" + BOOMR.session.domain);
@@ -1622,29 +1586,11 @@ BOOMR_check_doc_domain();
           BOOMR.utils.mark("set_cookie_real");
           /* END_DEBUG */
 
-          if (discover) {
-            try {
-              previous = this.getRawCookie(name);
-              rtCookie = BOOMR.plugins.RT && !impl.disabled_plugins.RT && impl.rtCookie;
-              match = rtCookie && /(?:^|&)dm=([^&]+)/.exec(name === rtCookie ? previous : this.getCookie(rtCookie));
-              domain = this.findCookieDomain(w.location.hostname, tryDomain, match && match[1]);
-            }
-            catch (err) {
-              BOOMR.warn("Cannot access cookies: " + err);
-            }
-
-            // Reading an identical pre-existing value doesn't prove the write worked.
-            if (domain && value !== previous) {
-              BOOMR.session.domain = domain;
-              impl.autoCookieDomain = false;
-            }
-          }
-          else {
-            d.cookie = c.join("; ");
-          }
+          // set the cookie
+          d.cookie = c.join("; ");
 
           // we only need to test setting the cookie once
-          if (!discover && BOOMR.testedCookies) {
+          if (BOOMR.testedCookies) {
             // only cache this cookie value if the expiry is in the future
             if (typeof max_age !== "number" || max_age > 0) {
               BOOMR.cookies[name] = value;
@@ -1661,9 +1607,7 @@ BOOMR_check_doc_domain();
           BOOMR.cookies[name] = undefined;
 
           // confirm cookie was set (could be blocked by user's settings, etc.)
-          if (!discover) {
-            savedval = this.getRawCookie(name);
-          }
+          savedval = this.getRawCookie(name);
 
           // the saved cookie should be the same or undefined in the case of removeCookie
           if (value === savedval ||
@@ -3084,10 +3028,8 @@ BOOMR_check_doc_domain();
      * @param {boolean} config.beacon_url_force_https Forces protocol-relative Beacon URLs to HTTPS
      * @param {string} config.beacon_type `GET`, `POST` or `AUTO`
      * @param {string} [config.site_domain] The domain that all cookies should be set on
-     * Boomerang will try to auto-detect this, but unless your site is of the
-     * `foo.com` format, it will probably get it wrong. It's a good idea
-     * to set this to whatever part of your domain you'd like to share
-     * bandwidth and performance measurements across.
+     * When omitted, the first init() briefly tests parent domains before plugins run.
+     * Set this explicitly to limit which subdomains share cookies or to skip detection.
      * Set this to a falsy value to disable all cookies.
      * @param {boolean} [config.strip_query_string] Whether or not to strip query strings from all URLs
      *   (e.g. `u`, `pgu`, etc.)
@@ -3130,6 +3072,21 @@ BOOMR_check_doc_domain();
             "no_unload"
           ];
 
+      // Test a parent domain without populating the application's cookie cache.
+      function tryDomain(domain) {
+        var name = "test_boomr_" + BOOMR.utils.generateId(8),
+            scope = "; path=/; domain=" + domain;
+
+        d.cookie = name + "=1" + scope + "; max-age=10";
+
+        try {
+          return BOOMR.utils.getRawCookie(name) === "1";
+        }
+        finally {
+          d.cookie = name + "=" + scope + "; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+        }
+      }
+
       /* BEGIN_DEBUG */
       BOOMR.utils.mark("init:start");
       /* END_DEBUG */
@@ -3165,17 +3122,11 @@ BOOMR_check_doc_domain();
           config.site_domain = w.location.hostname.toLowerCase();
         }
 
-        impl.autoCookieDomain = false;
-
-        if (this.session.domain !== config.site_domain) {
-          this.testedCookies = false;
-        }
-
         this.session.domain = config.site_domain;
       }
-
-      if (config.RT && typeof config.RT.cookie !== "undefined") {
-        impl.rtCookie = config.RT.cookie;
+      else if (!impl.handlers_attached && this.session.domain === impl.site_domain &&
+          w.navigator.cookieEnabled !== false) {
+        this.session.domain = this.utils.findCookieDomain(impl.site_domain, tryDomain);
       }
 
       if (BOOMR.session.enabled && typeof BOOMR.session.ID === "undefined") {

@@ -1,4 +1,16 @@
 <%= header %>
+<script>
+// Register before RT so a later setCookie() cannot hide a late domain change.
+BOOMR.plugins.DomainObserver = {
+  init: function() {
+    this.domain = BOOMR.session.domain;
+    this.hasProbe = document.cookie.indexOf("test_boomr_") !== -1;
+  },
+  is_complete: function() {
+    return true;
+  }
+};
+</script>
 <%= boomerangScript %>
 <script src="18-auto-domain.js" type="text/javascript"></script>
 <script>

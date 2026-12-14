@@ -31,13 +31,20 @@ describe("e2e/25-cookie/18-auto-domain", function() {
     document.body.removeChild(frame);
   });
 
+  it("Should resolve the domain and clean up before plugins initialize", function() {
+    var observer = BOOMR.plugins.DomainObserver;
+
+    assert.isFalse(observer.hasProbe);
+    assert.equal(observer.domain, BOOMR.session.domain);
+
+    if (location.hostname === "www.example.co.uk") {
+      assert.equal(observer.domain, "example.co.uk");
+    }
+  });
+
   it("Should store the accepted domain in the first RT cookie", function() {
     assert.isObject(cookie);
     assert.equal(cookie.dm, BOOMR.session.domain);
-
-    if (location.hostname === "www.example.co.uk") {
-      assert.equal(cookie.dm, "example.co.uk");
-    }
   });
 
   it("Should keep the session ID and increment the page count", function() {
