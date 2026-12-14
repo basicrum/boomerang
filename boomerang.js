@@ -401,55 +401,55 @@ BOOMR_check_doc_domain();
   }
 
   // Keep one site label above these suffixes, even if the browser accepts a wider cookie.
-  var KNOWN_2LDS = [
+  var KNOWN_2LDS = {
     // Common country-code suffixes
-    "co.id",
-    "co.il",
-    "co.in",
-    "co.jp",
-    "co.kr",
-    "co.nz",
-    "co.th",
-    "co.uk",
-    "co.za",
-    "org.uk",
-    "com.ar",
-    "com.au",
-    "com.br",
-    "com.cn",
-    "com.hk",
-    "com.mx",
-    "com.pl",
-    "com.sg",
-    "com.tr",
+    "co.id": 1,
+    "co.il": 1,
+    "co.in": 1,
+    "co.jp": 1,
+    "co.kr": 1,
+    "co.nz": 1,
+    "co.th": 1,
+    "co.uk": 1,
+    "co.za": 1,
+    "org.uk": 1,
+    "com.ar": 1,
+    "com.au": 1,
+    "com.br": 1,
+    "com.cn": 1,
+    "com.hk": 1,
+    "com.mx": 1,
+    "com.pl": 1,
+    "com.sg": 1,
+    "com.tr": 1,
 
     // Shared storefront and CMS domains, including ones outside the Public Suffix List
-    "bigcartel.com",
-    "company.site",
-    "ghost.io",
-    "mybigcommerce.com",
-    "myshopify.com",
-    "shoplightspeed.com",
-    "shopware.shop",
-    "shopware.store",
-    "square.site",
-    "squarespace.com",
-    "webflow.io",
-    "webshopapp.com",
-    "weebly.com",
-    "wixsite.com",
-    "wordpress.com",
-    "wpcomstaging.com",
-    "wpengine.com",
-    "wpenginepowered.com",
+    "bigcartel.com": 1,
+    "company.site": 1,
+    "ghost.io": 1,
+    "mybigcommerce.com": 1,
+    "myshopify.com": 1,
+    "shoplightspeed.com": 1,
+    "shopware.shop": 1,
+    "shopware.store": 1,
+    "square.site": 1,
+    "squarespace.com": 1,
+    "webflow.io": 1,
+    "webshopapp.com": 1,
+    "weebly.com": 1,
+    "wixsite.com": 1,
+    "wordpress.com": 1,
+    "wpcomstaging.com": 1,
+    "wpengine.com": 1,
+    "wpenginepowered.com": 1,
 
     // Hosted sites
-    "blogspot.com",
-    "github.io",
-    "netlify.app",
-    "pages.dev",
-    "vercel.app"
-  ];
+    "blogspot.com": 1,
+    "github.io": 1,
+    "netlify.app": 1,
+    "pages.dev": 1,
+    "vercel.app": 1
+  };
 
   /**
    * Use the last two labels unless the site needs a more specific scope.
@@ -459,7 +459,7 @@ BOOMR_check_doc_domain();
    * @memberof BOOMR.utils
    */
   function findCookieDomain(hostname) {
-    var domain, dot, i;
+    var domain, dot;
 
     hostname = hostname.toLowerCase();
 
@@ -473,10 +473,8 @@ BOOMR_check_doc_domain();
     hostname = hostname.replace(/\.$/, "");
     domain = hostname.replace(/.*?([^.]+\.[^.]+)\.?$/, "$1");
 
-    for (i = 0; i < KNOWN_2LDS.length; i++) {
-      if (domain === KNOWN_2LDS[i]) {
-        return hostname.split(".").slice(-3).join(".") + dot;
-      }
+    if (KNOWN_2LDS.hasOwnProperty(domain)) {
+      domain = hostname.split(".").slice(-3).join(".");
     }
 
     return domain + dot;
