@@ -30,7 +30,6 @@ describe("BOOMR.utils cookies", function() {
       assert.strictEqual(BOOMR.utils.findCookieDomain("b.wordpress.com"), "b.wordpress.com");
       assert.strictEqual(BOOMR.utils.findCookieDomain("shop.myshopify.com"), "shop.myshopify.com");
       assert.strictEqual(BOOMR.utils.findCookieDomain("www.a.mybigcommerce.com"), "a.mybigcommerce.com");
-      assert.strictEqual(BOOMR.utils.findCookieDomain("www.a.us-3.magentosite.cloud"), "a.us-3.magentosite.cloud");
     });
 
     it("Should preserve IP addresses and single-label hosts", function() {

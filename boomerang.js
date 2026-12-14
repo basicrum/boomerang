@@ -450,17 +450,52 @@ BOOMR_check_doc_domain();
     // Keep one site label above these suffixes, even if the browser accepts a wider cookie.
     KNOWN_2LDS: [
       // Common country-code suffixes
-      "co.id", "co.il", "co.in", "co.jp", "co.kr", "co.nz", "co.th", "co.uk", "co.za", "org.uk",
-      "com.ar", "com.au", "com.br", "com.cn", "com.hk", "com.mx", "com.pl", "com.sg", "com.tr",
+      "co.id",
+      "co.il",
+      "co.in",
+      "co.jp",
+      "co.kr",
+      "co.nz",
+      "co.th",
+      "co.uk",
+      "co.za",
+      "org.uk",
+      "com.ar",
+      "com.au",
+      "com.br",
+      "com.cn",
+      "com.hk",
+      "com.mx",
+      "com.pl",
+      "com.sg",
+      "com.tr",
 
       // Shared storefront and CMS domains, including ones outside the Public Suffix List
-      "bigcartel.com", "company.site", "ghost.io", "mybigcommerce.com", "myshopify.com",
-      "shoplightspeed.com", "shopware.shop", "shopware.store", "square.site", "squarespace.com",
-      "webflow.io", "webshopapp.com", "weebly.com", "wixsite.com", "wordpress.com", "wpcomstaging.com",
-      "wpengine.com", "wpenginepowered.com",
+      "bigcartel.com",
+      "company.site",
+      "ghost.io",
+      "mybigcommerce.com",
+      "myshopify.com",
+      "shoplightspeed.com",
+      "shopware.shop",
+      "shopware.store",
+      "square.site",
+      "squarespace.com",
+      "webflow.io",
+      "webshopapp.com",
+      "weebly.com",
+      "wixsite.com",
+      "wordpress.com",
+      "wpcomstaging.com",
+      "wpengine.com",
+      "wpenginepowered.com",
 
       // Hosted sites
-      "blogspot.com", "github.io", "netlify.app", "pages.dev", "vercel.app"
+      "blogspot.com",
+      "github.io",
+      "netlify.app",
+      "pages.dev",
+      "vercel.app"
     ],
 
     // User's IP address determined on the server.  Used for the BW cookie.
@@ -1515,10 +1550,6 @@ BOOMR_check_doc_domain();
 
         if (BOOMR.utils.inArray(domain, impl.KNOWN_2LDS)) {
           domain = hostname.split(".").slice(-3).join(".");
-        }
-        else if (domain === "magentosite.cloud") {
-          // Adobe Commerce uses <environment>.<region>.magentosite.cloud.
-          domain = hostname.split(".").slice(-4).join(".");
         }
 
         return domain + dot;
