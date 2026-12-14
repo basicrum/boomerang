@@ -6,6 +6,82 @@ describe("BOOMR.utils cookies", function() {
 
   var cookieName = "myCookie";
 
+  describe("BOOMR.utils.findCookieDomain()", function() {
+    var findCookieDomain;
+
+    before(function() {
+      findCookieDomain = BOOMR.utils.findCookieDomain;
+    });
+
+    it("Should try the next label when the browser rejects co.uk", function() {
+      var tried = [],
+          domain = findCookieDomain("WWW.Example.co.uk", function(candidate) {
+            tried.push(candidate);
+
+            return candidate === "example.co.uk";
+          });
+
+      assert.deepEqual(tried, ["co.uk", "example.co.uk"]);
+      assert.strictEqual(domain, "example.co.uk");
+    });
+
+    it("Should keep an existing narrower domain", function() {
+      var domain = findCookieDomain("www.shop.example.com", function() {
+        return true;
+      }, ".SHOP.EXAMPLE.COM");
+
+      assert.strictEqual(domain, "shop.example.com");
+    });
+
+    it("Should ignore a previous domain that is not an ancestor", function() {
+      var domain = findCookieDomain("www.mystore.example.com", function() {
+        return true;
+      }, "store.example.com");
+
+      assert.strictEqual(domain, "example.com");
+    });
+
+    it("Should leave IP addresses and single-label hosts intact", function() {
+      function accept() {
+        return true;
+      }
+
+      assert.strictEqual(findCookieDomain("127.0.0.1", accept), "127.0.0.1");
+      assert.strictEqual(findCookieDomain("[::1]", accept), "[::1]");
+      assert.strictEqual(findCookieDomain("localhost", accept), "localhost");
+    });
+
+    it("Should preserve a trailing dot", function() {
+      var domain = findCookieDomain("www.example.com.", function() {
+        return true;
+      });
+
+      assert.strictEqual(domain, "example.com.");
+    });
+
+    it("Should limit failed writes and try the full hostname last", function() {
+      var tried = [],
+          host = "a.b.c.d.e.f.g.example.com",
+          domain = findCookieDomain(host, function(candidate) {
+            tried.push(candidate);
+
+            return false;
+          });
+
+      assert.isNull(domain);
+      assert.strictEqual(tried.length, 6);
+      assert.strictEqual(tried[5], host);
+    });
+
+    it("Should stop when cookie access throws", function() {
+      var domain = findCookieDomain("www.example.com", function() {
+        throw new Error("Cookie access denied");
+      });
+
+      assert.isNull(domain);
+    });
+  });
+
   /*
     NOTE:
 
