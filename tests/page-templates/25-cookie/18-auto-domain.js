@@ -2,6 +2,7 @@
 /* global BOOMR,BOOMR_test,assert */
 
 describe("e2e/25-cookie/18-auto-domain", function() {
+  var initialDomain = BOOMR.session.domain;
   var first, second, cookie, frame;
 
   before(function(done) {
@@ -31,13 +32,11 @@ describe("e2e/25-cookie/18-auto-domain", function() {
     document.body.removeChild(frame);
   });
 
-  it("Should resolve the domain before plugins initialize", function() {
-    var observer = BOOMR.plugins.DomainObserver;
-
-    assert.equal(observer.domain, BOOMR.session.domain);
+  it("Should resolve the default domain before BOOMR.init()", function() {
+    assert.equal(initialDomain, BOOMR.session.domain);
 
     if (location.hostname === "www.example.co.uk") {
-      assert.equal(observer.domain, "example.co.uk");
+      assert.equal(initialDomain, "example.co.uk");
     }
   });
 

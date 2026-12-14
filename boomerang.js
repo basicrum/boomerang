@@ -400,6 +400,88 @@ BOOMR_check_doc_domain();
     visibilityChange = "webkitvisibilitychange";
   }
 
+  // Keep one site label above these suffixes, even if the browser accepts a wider cookie.
+  var KNOWN_2LDS = [
+    // Common country-code suffixes
+    "co.id",
+    "co.il",
+    "co.in",
+    "co.jp",
+    "co.kr",
+    "co.nz",
+    "co.th",
+    "co.uk",
+    "co.za",
+    "org.uk",
+    "com.ar",
+    "com.au",
+    "com.br",
+    "com.cn",
+    "com.hk",
+    "com.mx",
+    "com.pl",
+    "com.sg",
+    "com.tr",
+
+    // Shared storefront and CMS domains, including ones outside the Public Suffix List
+    "bigcartel.com",
+    "company.site",
+    "ghost.io",
+    "mybigcommerce.com",
+    "myshopify.com",
+    "shoplightspeed.com",
+    "shopware.shop",
+    "shopware.store",
+    "square.site",
+    "squarespace.com",
+    "webflow.io",
+    "webshopapp.com",
+    "weebly.com",
+    "wixsite.com",
+    "wordpress.com",
+    "wpcomstaging.com",
+    "wpengine.com",
+    "wpenginepowered.com",
+
+    // Hosted sites
+    "blogspot.com",
+    "github.io",
+    "netlify.app",
+    "pages.dev",
+    "vercel.app"
+  ];
+
+  /**
+   * Use the last two labels unless the site needs a more specific scope.
+   *
+   * @param {string} hostname Current hostname
+   * @returns {string} Domain to use for cookies
+   * @memberof BOOMR.utils
+   */
+  function findCookieDomain(hostname) {
+    var domain, dot, i;
+
+    hostname = hostname.toLowerCase();
+
+    // Never try a suffix of an IP address.
+    if (/^[0-9.]+$|:/.test(hostname)) {
+      return hostname;
+    }
+
+    // Preserve the root dot when the browser supplies an absolute hostname.
+    dot = hostname.slice(-1) === "." ? "." : "";
+    hostname = hostname.replace(/\.$/, "");
+    domain = hostname.replace(/.*?([^.]+\.[^.]+)\.?$/, "$1");
+
+    for (i = 0; i < KNOWN_2LDS.length; i++) {
+      if (domain === KNOWN_2LDS[i]) {
+        return hostname.split(".").slice(-3).join(".") + dot;
+      }
+    }
+
+    return domain + dot;
+  }
+
   //
   // Internal implementation (impl)
   //
@@ -444,59 +526,8 @@ BOOMR_check_doc_domain();
     // Disables navigator.sendBeacon() support
     beacon_disable_sendbeacon: false,
 
-    // Use the current host until init() resolves the shared cookie domain.
-    site_domain: w.location.hostname.toLowerCase(),
-
-    // Keep one site label above these suffixes, even if the browser accepts a wider cookie.
-    KNOWN_2LDS: [
-      // Common country-code suffixes
-      "co.id",
-      "co.il",
-      "co.in",
-      "co.jp",
-      "co.kr",
-      "co.nz",
-      "co.th",
-      "co.uk",
-      "co.za",
-      "org.uk",
-      "com.ar",
-      "com.au",
-      "com.br",
-      "com.cn",
-      "com.hk",
-      "com.mx",
-      "com.pl",
-      "com.sg",
-      "com.tr",
-
-      // Shared storefront and CMS domains, including ones outside the Public Suffix List
-      "bigcartel.com",
-      "company.site",
-      "ghost.io",
-      "mybigcommerce.com",
-      "myshopify.com",
-      "shoplightspeed.com",
-      "shopware.shop",
-      "shopware.store",
-      "square.site",
-      "squarespace.com",
-      "webflow.io",
-      "webshopapp.com",
-      "weebly.com",
-      "wixsite.com",
-      "wordpress.com",
-      "wpcomstaging.com",
-      "wpengine.com",
-      "wpenginepowered.com",
-
-      // Hosted sites
-      "blogspot.com",
-      "github.io",
-      "netlify.app",
-      "pages.dev",
-      "vercel.app"
-    ],
+    // You can disable all cookies by setting site_domain to a falsy value.
+    site_domain: findCookieDomain(w.location.hostname),
 
     // User's IP address determined on the server.  Used for the BW cookie.
     user_ip: "",
@@ -1526,34 +1557,7 @@ BOOMR_check_doc_domain();
         }
       },
 
-      /**
-       * Use the last two labels unless the site needs a more specific scope.
-       *
-       * @param {string} hostname Current hostname
-       * @returns {string} Domain to use for cookies
-       * @memberof BOOMR.utils
-       */
-      findCookieDomain: function(hostname) {
-        var domain, dot;
-
-        hostname = hostname.toLowerCase();
-
-        // Never try a suffix of an IP address.
-        if (/^[0-9.]+$|:/.test(hostname)) {
-          return hostname;
-        }
-
-        // Preserve the root dot when the browser supplies an absolute hostname.
-        dot = hostname.slice(-1) === "." ? "." : "";
-        hostname = hostname.replace(/\.$/, "");
-        domain = hostname.replace(/.*?([^.]+\.[^.]+)\.?$/, "$1");
-
-        if (BOOMR.utils.inArray(domain, impl.KNOWN_2LDS)) {
-          domain = hostname.split(".").slice(-3).join(".");
-        }
-
-        return domain + dot;
-      },
+      findCookieDomain: findCookieDomain,
 
       /**
        * Sets the cookie named `name` to the serialized value of `subcookies`.
@@ -3148,10 +3152,6 @@ BOOMR_check_doc_domain();
         }
 
         this.session.domain = config.site_domain;
-      }
-      else if (!impl.handlers_attached && this.session.domain === impl.site_domain &&
-          w.navigator.cookieEnabled !== false) {
-        this.session.domain = this.utils.findCookieDomain(impl.site_domain);
       }
 
       if (BOOMR.session.enabled && typeof BOOMR.session.ID === "undefined") {
