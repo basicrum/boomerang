@@ -3190,8 +3190,6 @@ BOOMR_check_doc_domain();
             "strip_query_string",
             "strip_basic_auth",
             "user_ip",
-            "same_site_cookie",
-            "secure_cookie",
             "request_client_hints",
             "no_unload"
           ];
@@ -3232,6 +3230,15 @@ BOOMR_check_doc_domain();
         }
 
         this.session.domain = config.site_domain;
+      }
+
+      // Plugins such as RT can write cookies during init.
+      if (typeof config.same_site_cookie !== "undefined") {
+        impl.same_site_cookie = config.same_site_cookie;
+      }
+
+      if (typeof config.secure_cookie !== "undefined") {
+        impl.secure_cookie = config.secure_cookie;
       }
 
       if (BOOMR.session.enabled && typeof BOOMR.session.ID === "undefined") {
