@@ -6,7 +6,6 @@ Array.prototype.push.apply(BOOMR_test.addedGlobals, ["PerformanceEventTiming", "
 
 describe("e2e/31-eventtiming/00-basic", function() {
   var tf = BOOMR.plugins.TestFramework;
-  var t = BOOMR_test;
 
   it("Should have sent a beacon", function() {
     assert.isTrue(tf.fired_onbeacon);
@@ -14,12 +13,8 @@ describe("e2e/31-eventtiming/00-basic", function() {
 
   it("Should have included raw events (et.e) on the beacon", function() {
     if (BOOMR.utils.Compression && BOOMR.utils.Compression.jsUrl) {
-      // ensure a few items are there
-
-      // ensure FID is there
-      assert.include(tf.lastBeacon()["et.e"], "~(c~0~d~'p0~fi~1~i~'a~p~'nm~s~'2s)");
-
-      // ensure click is there
+      // Keep ordinary events, ignoring the separate first-input entry.
+      assert.notInclude(tf.lastBeacon()["et.e"], "~fi~1");
       assert.include(tf.lastBeacon()["et.e"], "~(c~0~d~'1f~i~'2t~n~0~p~'1e~s~'rt)");
     }
     else {
@@ -38,23 +33,11 @@ describe("e2e/31-eventtiming/00-basic", function() {
     }
   });
 
-  it("Should have included First Input Delay (et.fid) on the beacon", function() {
-    assert.equal(tf.lastBeacon()["et.fid"], 50);
+  it("Should omit First Input Delay (et.fid)", function() {
+    assert.isUndefined(tf.lastBeacon()["et.fid"]);
   });
 
-  it("Should have included Continuity's Time to First Interaction (TTFI) (c.ttfi) on the beacon if Continuity is included", function() {
-    if (!BOOMR.plugins.Continuity) {
-      return this.skip();
-    }
-
-    assert.equal(tf.lastBeacon()["c.ttfi"], 100);
-  });
-
-  it("Should have included Continuity's Time to First Interaction (TTFI) (c.ttfi) on the beacon if Continuity is NOT included", function() {
-    if (BOOMR.plugins.Continuity) {
-      return this.skip();
-    }
-
-    assert.equal(tf.lastBeacon()["c.ttfi"], 100);
+  it("Should not derive Time to First Interaction from a first-input entry", function() {
+    assert.isUndefined(tf.lastBeacon()["c.ttfi"]);
   });
 });
