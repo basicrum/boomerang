@@ -2,7 +2,7 @@
 /* global BOOMR_test,assert */
 
 // globals from this test
-Array.prototype.push.apply(BOOMR_test.addedGlobals, ["PerformanceEventTiming", "POs", "curStartTime", "generateEvent"]);
+Array.prototype.push.apply(BOOMR_test.addedGlobals, ["PerformanceEventTiming", "POs", "generateEvent"]);
 
 describe("e2e/31-eventtiming/02-inp", function() {
   var tf = BOOMR.plugins.TestFramework;
@@ -54,7 +54,7 @@ describe("e2e/31-eventtiming/02-inp", function() {
     });
 
     it("Should have included Incremental Interaction to Next Paint Processing Time (et.inp.inc.pt) on the Page Load beacon", function() {
-      assert.equal(parseInt(tf.beacons[0]["et.inp.inc.pt"], 10), 100);
+      assert.equal(parseInt(tf.beacons[0]["et.inp.inc.pt"], 10), 80);
     });
 
     it("Should have included Incremental Interaction to Next Paint Name (et.inp.inc.n) on the Page Load beacon", function() {
@@ -84,7 +84,7 @@ describe("e2e/31-eventtiming/02-inp", function() {
     });
 
     it("Should have included Interaction to Next Paint Processing Time (et.inp.pt) on the Unload beacon", function() {
-      assert.equal(parseInt(tf.beacons[1]["et.inp.pt"], 10), 100);
+      assert.equal(parseInt(tf.beacons[1]["et.inp.pt"], 10), 80);
     });
 
     it("Should have included Interaction to Next Paint Name (et.inp.n) on the Unload beacon", function() {

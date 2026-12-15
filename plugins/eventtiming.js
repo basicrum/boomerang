@@ -296,14 +296,10 @@
         }
 
         var interactionId = entry.interactionId;
+        var previous = impl.interactionsSinceLastBeacon[interactionId];
 
         // save the max duration for this interaction
-        impl.interactionsSinceLastBeacon[interactionId] = impl.interactionsSinceLastBeacon[interactionId] || {};
-
-        // update the latest duration
-        if (!impl.interactionsSinceLastBeacon[interactionId].duration ||
-          entry.duration > impl.interactionsSinceLastBeacon[interactionId].duration) {
-          // this duration is higher than what we saw for this ID before
+        if (!previous || entry.duration > previous.duration) {
           impl.interactionsSinceLastBeacon[interactionId] = {
             name: entry.name,
             duration: Math.ceil(entry.duration),
@@ -311,13 +307,13 @@
             startTime: Math.floor(entry.startTime),
 
             // processingStart -- take min of all
-            processingStart: impl.interactionsSinceLastBeacon[interactionId].processingStart ?
-              Math.floor(Math.min(impl.interactionsSinceLastBeacon[interactionId], entry.processingStart)) :
+            processingStart: previous ?
+              Math.floor(Math.min(previous.processingStart, entry.processingStart)) :
               Math.floor(entry.processingStart),
 
             // processingEnd -- take max of all
-            processingEnd: impl.interactionsSinceLastBeacon[interactionId].processingEnd ?
-              Math.floor(Math.max(impl.interactionsSinceLastBeacon[interactionId], entry.processingEnd)) :
+            processingEnd: previous ?
+              Math.floor(Math.max(previous.processingEnd, entry.processingEnd)) :
               Math.floor(entry.processingEnd)
           };
         }
