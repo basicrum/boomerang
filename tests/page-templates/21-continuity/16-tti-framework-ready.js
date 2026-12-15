@@ -10,7 +10,7 @@ describe("e2e/21-continuity/16-tti-framework-ready", function() {
   });
 
   it("Should report Continuity data without TTI", function() {
-    t.validateBasicRumContinuity(tf.lastBeacon());
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 
   it("Should ignore ttiWaitForFrameworkReady without exposing frameworkReady", function() {

@@ -13,6 +13,6 @@ describe("e2e/21-continuity/15-tti-multiple", function() {
   });
 
   it("Should report Continuity data without TTI", function() {
-    t.validateBasicRumContinuity(tf.lastBeacon());
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 });

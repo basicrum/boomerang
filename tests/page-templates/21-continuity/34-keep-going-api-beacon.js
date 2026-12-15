@@ -13,6 +13,6 @@ describe("e2e/21-continuity/34-keep-going-api-beacon", function() {
 
   it("Should report Continuity data without TTI", function() {
     assert.equal(tf.beacons[0]["http.initiator"], "api_custom_metric");
-    t.validateBasicRumContinuity(tf.beacons[1]);
+    t.validateBasicrumContinuity(tf.beacons[1]);
   });
 });

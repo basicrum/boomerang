@@ -1384,7 +1384,7 @@ describe("BOOMR.plugins.Continuity", function() {
     });
   });
 
-  describe("BasicRum metrics", function() {
+  describe("Basicrum metrics", function() {
     it("Should keep Time to First Interaction independent of First Input Delay", function() {
       var metrics = BOOMR.plugins.Continuity.metrics;
 

@@ -664,8 +664,8 @@
     assert.closeTo(fps, frames * 1000 / parseInt(beacon["c.f.d"], 10), 1);
   };
 
-  // BasicRum keeps Continuity enabled without TTI, FID, Long Tasks or Page Busy.
-  t.validateBasicRumContinuity = function(beacon) {
+  // Basicrum keeps Continuity enabled without TTI, FID, Long Tasks or Page Busy.
+  t.validateBasicrumContinuity = function(beacon) {
     var omitted = [
       "c.tti", "c.tti.m", "c.tti.vr", "c.tti.fr", "c.tti.hi", "c.fid",
       "c.lt", "c.lt.n", "c.lt.tt", "c.t.longtask", "c.b", "c.t.busy"

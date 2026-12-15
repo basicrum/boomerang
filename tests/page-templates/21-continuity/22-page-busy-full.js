@@ -10,6 +10,6 @@ describe("e2e/21-continuity/22-page-busy-full", function() {
   });
 
   it("Should report Continuity data without Page Busy", function() {
-    t.validateBasicRumContinuity(tf.lastBeacon());
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 });

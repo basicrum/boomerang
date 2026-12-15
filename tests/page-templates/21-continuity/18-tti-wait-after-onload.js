@@ -13,7 +13,7 @@ describe("e2e/21-continuity/18-tti-wait-after-onload", function() {
   });
 
   it("Should report Continuity data without TTI", function() {
-    t.validateBasicRumContinuity(tf.lastBeacon());
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 
   it("Should wait for the configured delay after onload", function() {

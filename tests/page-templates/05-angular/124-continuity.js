@@ -23,7 +23,7 @@ describe("e2e/05-angular/124-continuity.js", function() {
     });
 
     it("Should keep Continuity active without TTI on the hard navigation", function() {
-      t.validateBasicRumContinuity(tf.beacons[0]);
+      t.validateBasicrumContinuity(tf.beacons[0]);
     });
   });
 

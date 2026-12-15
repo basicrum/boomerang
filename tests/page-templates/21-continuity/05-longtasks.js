@@ -10,7 +10,7 @@ describe("e2e/21-continuity/05-longtasks", function() {
   });
 
   it("Should report Continuity data without Long Tasks", function() {
-    t.validateBasicRumContinuity(tf.lastBeacon());
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 
   it("Should still report the frame rate timeline when requestAnimationFrame is supported", function() {

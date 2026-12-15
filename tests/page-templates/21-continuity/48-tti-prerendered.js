@@ -13,6 +13,6 @@ describe("e2e/21-continuity/48-tti-prerendered", function() {
   });
 
   it("Should report Continuity data without Long Tasks", function() {
-    t.validateBasicRumContinuity(tf.lastBeacon());
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 });

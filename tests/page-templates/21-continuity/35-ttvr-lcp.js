@@ -10,6 +10,6 @@ describe("e2e/21-continuity/35-ttvr-lcp", function() {
   });
 
   it("Should report Continuity data without TTI", function() {
-    t.validateBasicRumContinuity(tf.lastBeacon());
+    t.validateBasicrumContinuity(tf.lastBeacon());
   });
 });
