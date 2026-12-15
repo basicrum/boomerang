@@ -1,4 +1,4 @@
-/*eslint-env node*/
+/* eslint-env node */
 
 base = require("./base.js");
 var config = base.config;
@@ -8,7 +8,7 @@ var config = base.config;
 var capabilities = {
   browserName: "chrome",
   chromeOptions: {
-    args: [ "--headless", "--disable-gpu", "--window-size=1024,768", "--no-sandbox" ]
+    args: ["--headless", "--disable-gpu", "--window-size=1024,768", "--no-sandbox"]
   }
 };
 
