@@ -650,6 +650,20 @@
     done();
   };
 
+  // Compare the average with the recorded frames, including on high refresh rate displays.
+  t.validateFrameRate = function(beacon) {
+    var buckets = BOOMR.plugins.Continuity.decompressBucketLog(beacon["c.t.fps"]);
+    var frames = 0;
+    var fps = parseInt(beacon["c.f"], 10);
+
+    for (var i = 0; i < buckets.length; i++) {
+      frames += buckets[i] || 0;
+    }
+
+    assert.operator(fps, ">", 0);
+    assert.closeTo(fps, frames * 1000 / parseInt(beacon["c.f.d"], 10), 1);
+  };
+
   // BasicRum keeps Continuity enabled without TTI, FID, Long Tasks or Page Busy.
   t.validateBasicRumContinuity = function(beacon) {
     var omitted = [
