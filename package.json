@@ -2,6 +2,7 @@
   "name": "boomerangjs",
   "version": "1.815.1",
   "releaseVersion": "1",
+  "basicrumRevision": 1,
   "description": "boomerang always comes back, except when it hits something",
   "main": "boomerang.js",
   "directories": {

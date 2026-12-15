@@ -33,6 +33,10 @@ describe("BOOMR exports", function() {
     assert.notInclude(BOOMR.getVersion(), "%boomerang_version%");
   });
 
+  it("Should include the Basicrum revision in the build version", function() {
+    assert.match(BOOMR.version, /^\d+\.\d+\.\d+\+basicrum\.[1-9]\d*$/);
+  });
+
   it("Should have an existing BOOMR.session Object", function() {
     assert.isObject(BOOMR.session);
   });
