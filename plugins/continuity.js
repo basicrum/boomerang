@@ -3216,6 +3216,11 @@
     complete: false,
 
     /**
+     * Whether or not this is an SPA app
+     */
+    isSpa: false,
+
+    /**
      * Whether Page Ready has fired or not
      */
     firedPageReady: false,
@@ -3410,6 +3415,22 @@
     },
 
     /**
+     * Callback when an XHR load happens
+     *
+     * @param {object} data XHR data
+     */
+    onXhrLoad: function(data) {
+      // note this is an SPA for later
+      if (data && BOOMR.utils.inArray(data.initiator, BOOMR.constants.BEACON_TYPE_SPAS)) {
+        impl.isSpa = true;
+      }
+
+      if (data && data.initiator === "spa_hard") {
+        impl.onPageReady();
+      }
+    },
+
+    /**
      * Callback when the page is ready
      */
     onPageReady: function() {
@@ -3424,7 +3445,7 @@
         impl.afterOnloadMonitoring = true;
 
         // disable after the specified amount if not a SPA
-        if (typeof impl.afterOnloadMaxLength === "number") {
+        if (!impl.isSpa && typeof impl.afterOnloadMaxLength === "number") {
           setTimeout(function() {
             impl.afterOnloadMonitoring = false;
           }, impl.afterOnloadMaxLength);
@@ -3563,6 +3584,7 @@
       BOOMR.subscribe("before_beacon", impl.onBeforeBeacon, null, impl);
       BOOMR.subscribe("beacon", impl.onBeacon, null, impl);
       BOOMR.subscribe("page_ready", impl.onPageReady, null, impl);
+      BOOMR.subscribe("xhr_load", impl.onXhrLoad, null, impl);
 
       return this;
     },
