@@ -912,9 +912,6 @@
     // timeline log
     var dataLog = [];
 
-    // last bucket that was analyzed for TTI
-    var lastBucketVisited = false;
-
     // check for pre-Boomerang FPS log
     if (BOOMR.fpsLog && BOOMR.fpsLog.length) {
       // start at the first frame instead of now
@@ -1196,17 +1193,7 @@
       // clear the buckets
       for (var type in data) {
         if (data.hasOwnProperty(type)) {
-          if (!tti && lastBucketVisited !== false) {
-            // if we haven't calculated tti yet, keep enough data around so we can continue trying the calc
-            var oldData = data[type];
-            var newData = new Array(lastBucketVisited + 1);
-
-            data[type] = newData.concat(oldData.slice(lastBucketVisited + 1));
-          }
-          else {
-            // start fresh
-            data[type] = [];
-          }
+          data[type] = [];
         }
       }
 
@@ -3195,8 +3182,8 @@
     afterOnloadMinWait: 5000,
 
     /**
-     * Number of milliseconds after onload to wait for TTI, or,
-     * false if not configured.
+     * Number of milliseconds to wait after onload before sending the beacon,
+     * or false if not configured.
      */
     waitAfterOnload: false,
 
@@ -3501,8 +3488,7 @@
      * time after an interaction to wait for more interactions before batching
      * the interactions into a beacon.
      * @param {boolean|number} [config.Continuity.waitAfterOnload=false] If set
-     * to a `number`, how long after `onload` to wait for Time to Interactive to
-     * happen before sending a beacon (without TTI).
+     * to a `number`, how long to wait after `onload` before sending a beacon.
      * @param {boolean} [config.Continuity.sendLog=true] Whether or not to
      * send the event log with each beacon.
      * @param {number} [config.Continuity.logMaxEntries=100] How many log
