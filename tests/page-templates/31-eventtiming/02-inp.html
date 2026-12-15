@@ -23,10 +23,8 @@ BOOMR_test.init({
   }
 });
 
-var curStartTime = Math.random() * 1000;
-
 function generateEvent(inputDelay, processing, duration, interactionId) {
-  curStartTime += Math.random() * 10;
+  var curStartTime = 250 * interactionId;
 
   return {
     name: "click",
@@ -48,9 +46,9 @@ BOOMR_test.fireMockPerformanceObserverEvent("event", [
   generateEvent(0, 100, 100, 0),
   generateEvent(0, 10, 10, 0),
 
-  // an interaction
-  generateEvent(10, 100, 99.1, 1),
-  generateEvent(10, 10, 10.1, 1),
+  // A longer event for the same interaction must retain the earliest processing start.
+  generateEvent(10, 10, 24, 1),
+  generateEvent(20, 70, 99.1, 1),
   generateEvent(10, 20, 20.3, 1),
 
   // another interaction
