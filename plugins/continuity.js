@@ -2615,7 +2615,7 @@
       if (!sentTimers) {
         var ttfi = externalMetrics.timeToFirstInteraction();
 
-        if (ttfi !== 0) {
+        if (typeof ttfi === "number" && ttfi !== 0) {
           impl.addToBeacon("c.ttfi", ttfi);
 
           sentTimers = true;
