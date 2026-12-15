@@ -6,6 +6,44 @@ describe("BOOMR.utils cookies", function() {
 
   var cookieName = "myCookie";
 
+  describe("BOOMR.utils.findCookieDomain()", function() {
+    it("Should keep the last two labels for ordinary domains", function() {
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.shop.example.com"), "example.com");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.abc.de"), "abc.de");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("shop.notwordpress.com"), "notwordpress.com");
+    });
+
+    it("Should keep the merchant label for known suffixes", function() {
+      assert.strictEqual(BOOMR.utils.findCookieDomain("WWW.Example.co.uk"), "example.co.uk");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("checkout.example.co.uk"), "example.co.uk");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.example.co.id"), "example.co.id");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.example.com.hk"), "example.com.hk");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.example.co.il"), "example.co.il");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("example.co.il"), "example.co.il");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.example.com.pl"), "example.com.pl");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.example.co.th"), "example.co.th");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("co.uk"), "co.uk");
+    });
+
+    it("Should keep separate shops on their own domains", function() {
+      assert.strictEqual(BOOMR.utils.findCookieDomain("a.wordpress.com"), "a.wordpress.com");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("b.wordpress.com"), "b.wordpress.com");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("shop.myshopify.com"), "shop.myshopify.com");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.a.mybigcommerce.com"), "a.mybigcommerce.com");
+    });
+
+    it("Should preserve IP addresses and single-label hosts", function() {
+      assert.strictEqual(BOOMR.utils.findCookieDomain("127.0.0.1"), "127.0.0.1");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("[::1]"), "[::1]");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("localhost"), "localhost");
+    });
+
+    it("Should preserve a trailing dot", function() {
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.example.com."), "example.com.");
+      assert.strictEqual(BOOMR.utils.findCookieDomain("www.a.com.au."), "a.com.au.");
+    });
+  });
+
   /*
     NOTE:
 
