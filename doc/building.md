@@ -193,6 +193,24 @@ change the minor version.
 The revision defaults to 0.  Each build can then specify its `--build-revision`
 to change the revision.
 
+### Basicrum revisions
+
+Use `--build-suffix=basicrum.N` to identify a Basicrum release. Start at `1`
+for each upstream version and increment the number for each Basicrum release.
+
+```bash
+grunt build --build-flavor=cutting-edge --build-number=850 --build-suffix=basicrum.1
+```
+
+This produces `boomerang-1.850.60.cutting-edge.basicrum.1.min.js`. The `60`
+identifies the cutting-edge flavor. `BOOMR.version`, `BOOMR.getVersion()` and
+the beacon parameter `v` remain `1.850.60`. The build exposes
+`BOOMR.basicrumRevision` as the number `1` and sends `brum_rev=1` on beacons.
+
+Use `1.850.60+basicrum.1` for the corresponding Git tag. The build does not
+create tags. The revision must be a positive JavaScript safe integer written
+without leading zeros. Other suffixes affect the filename only.
+
 ## Build Flavors
 
 By default Boomerang will bundle all plugins defined in `plugins.json` (under the top-level `"plugins": []` key) into the build.
