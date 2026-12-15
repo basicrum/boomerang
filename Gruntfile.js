@@ -10,6 +10,7 @@ var fse = require("fs-extra");
 var stripJsonComments = require("strip-json-comments");
 var grunt = require("grunt");
 var async = require("async");
+var getBasicrumRevision = require("./lib/basicrum-revision");
 
 //
 // Constants
@@ -71,6 +72,7 @@ var SAUCELABS_CONFIG = {
 
 var LINT_TARGETS = [
   "*.js",
+  "lib/*.js",
   "plugins/*.js",
   "snippets/*.js",
   "tasks/*.js",
@@ -141,8 +143,7 @@ function getConfig() {
   var buildRevision = grunt.option("build-revision") || 0;
   var buildSuffix = grunt.option("build-suffix") || "";
   var buildFlavor = grunt.option("build-flavor") || "";
-  var revisionMatch = /^basicrum\.([1-9][0-9]*)$/.exec(buildSuffix);
-  var basicrumRevision = revisionMatch && Number(revisionMatch[1]);
+  var basicrumRevision = getBasicrumRevision(buildSuffix);
 
   if (buildSuffix) {
     buildSuffix += ".";
@@ -437,7 +438,7 @@ function getConfig() {
             },
             {
               pattern: /%basicrum_revision%/g,
-              replacement: Number.isSafeInteger(basicrumRevision) ? String(basicrumRevision) : "0"
+              replacement: String(basicrumRevision)
             },
             {
               // strip out BOOMR = window.BOOMR || {}; in plugins
@@ -973,10 +974,7 @@ function getConfig() {
             "vendor/assertive-chai/dist/assertive-chai.js",
             "../" + buildReleaseMin,
             "basicrum-revision.js"
-          ],
-          client: {
-            expectedRevision: grunt.option("expected-revision")
-          }
+          ]
         }
       },
       coverage: {
