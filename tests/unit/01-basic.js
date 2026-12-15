@@ -28,6 +28,11 @@ describe("BOOMR exports", function() {
     assert.isString(BOOMR.version);
   });
 
+  it("Should use the build version for the internal version", function() {
+    assert.strictEqual(BOOMR.getVersion(), BOOMR.version);
+    assert.notInclude(BOOMR.getVersion(), "%boomerang_version%");
+  });
+
   it("Should have an existing BOOMR.session Object", function() {
     assert.isObject(BOOMR.session);
   });

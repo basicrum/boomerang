@@ -425,8 +425,8 @@ function getConfig() {
         options: {
           replacements: [
             {
-              // Replace 1.0 with 1.[0 or jenkins build #].[date]
-              pattern: "%boomerang_version%",
+              // Set both BOOMR.version and the internal version used on beacons.
+              pattern: /%boomerang_version%/g,
               replacement: boomerangVersion
             },
             {
@@ -454,7 +454,7 @@ function getConfig() {
         options: {
           replacements: [
             {
-              pattern: "%boomerang_version%",
+              pattern: /%boomerang_version%/g,
               replacement: "1.0.0"
             },
             {
