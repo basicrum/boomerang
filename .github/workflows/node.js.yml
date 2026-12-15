@@ -40,6 +40,19 @@ jobs:
       - run: npm run bower-install
       - run: echo "127.0.0.1 boomerang-test.local" | sudo tee -a /etc/hosts
       - run: echo "127.0.0.1 boomerang-test2.local" | sudo tee -a /etc/hosts
+      - name: Test Basicrum revisions in the minified bundle
+        run: |
+          test_revision() {
+            ./node_modules/.bin/grunt build karma:revision --build-flavor=cutting-edge --build-number=850 "$@"
+          }
+          test_revision
+          test_revision --build-suffix=preview
+          test_revision --build-suffix=basicrum.0
+          test_revision --build-suffix=basicrum.01
+          test_revision --build-suffix=basicrum.1.rc
+          test_revision --build-suffix=basicrum.9007199254740993
+          test_revision --build-suffix=basicrum.1 --expected-revision=1
+          test_revision --build-suffix=basicrum.2 --expected-revision=2
       - run: npm run unit-test
 
   e2e-test-1:

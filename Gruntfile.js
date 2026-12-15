@@ -139,8 +139,14 @@ function getConfig() {
   var buildNumber = grunt.option("build-number") || 0;
   var releaseVersion = pkg.releaseVersion + "." + buildNumber;
   var buildRevision = grunt.option("build-revision") || 0;
-  var buildSuffix = grunt.option("build-suffix") ? (grunt.option("build-suffix") + ".") : "";
+  var buildSuffix = grunt.option("build-suffix") || "";
   var buildFlavor = grunt.option("build-flavor") || "";
+  var revisionMatch = /^basicrum\.([1-9][0-9]*)$/.exec(buildSuffix);
+  var basicrumRevision = revisionMatch && Number(revisionMatch[1]);
+
+  if (buildSuffix) {
+    buildSuffix += ".";
+  }
 
   if (buildFlavor) {
     buildSuffix = buildFlavor + "." + buildSuffix;
@@ -428,6 +434,10 @@ function getConfig() {
               // Set both BOOMR.version and the internal version used on beacons.
               pattern: /%boomerang_version%/g,
               replacement: boomerangVersion
+            },
+            {
+              pattern: /%basicrum_revision%/g,
+              replacement: Number.isSafeInteger(basicrumRevision) ? String(basicrumRevision) : "0"
             },
             {
               // strip out BOOMR = window.BOOMR || {}; in plugins
@@ -955,6 +965,19 @@ function getConfig() {
       },
       unit: {
         browsers: [DEFAULT_BROWSER]
+      },
+      revision: {
+        browsers: [DEFAULT_BROWSER],
+        options: {
+          files: [
+            "vendor/assertive-chai/dist/assertive-chai.js",
+            "../" + buildReleaseMin,
+            "basicrum-revision.js"
+          ],
+          client: {
+            expectedRevision: grunt.option("expected-revision")
+          }
+        }
       },
       coverage: {
         browsers: [DEFAULT_BROWSER],
@@ -1674,6 +1697,11 @@ function runForEachFlavor(logName, taskName, args, failOnError, done) {
   process.env.BUILD_FLAVOR = "full";
 
   var argsWithTask = args.concat(taskName);
+
+  if (grunt.option("build-suffix")) {
+    argsWithTask.push("--build-suffix=" + grunt.option("build-suffix"));
+  }
+
   var argsWithTaskAndFlavors = argsWithTask.concat([
     "--parent-flavor-version=" + releaseVersion + ".0",
     "--is-parent-flavor=true",
