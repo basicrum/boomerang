@@ -12,6 +12,11 @@ var capabilities = {
   }
 };
 
+// Use the browser installed alongside ChromeDriver when the runner has multiple versions.
+if (process.env.CHROME_BIN) {
+  capabilities.chromeOptions.binary = process.env.CHROME_BIN;
+}
+
 // capabilities in this file will take precedence
 config.capabilities = Object.assign({}, config.capabilities || {}, capabilities);
 

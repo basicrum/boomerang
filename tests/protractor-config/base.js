@@ -22,7 +22,6 @@ var config = {
   jasmineNodeOpts: {defaultTimeoutInterval: 45000}
 };
 
-console.log(JSON.stringify(process.env));
 // webdriver capabilities https://github.com/SeleniumHQ/selenium/wiki/DesiredCapabilities
 var capabilities = process.env.CAPABILITIES;
 
