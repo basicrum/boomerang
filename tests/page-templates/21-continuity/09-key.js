@@ -64,10 +64,7 @@ describe("e2e/21-continuity/09-key", function() {
     assert.operator(parseInt(b["c.ttfi"], 10), ">=", 1);
   });
 
-  it("Should have First Input Delay (c.fid)", function() {
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.fid"]);
-    assert.operator(parseInt(b["c.fid"], 10), ">=", 0);
+  it("Should omit First Input Delay (c.fid)", function() {
+    assert.isUndefined(tf.lastBeacon()["c.fid"]);
   });
 });

@@ -82,11 +82,8 @@ describe("e2e/21-continuity/10-key-after-load", function() {
     assert.closeTo(parseInt(b2["c.lb"], 36), BOOMR.now(), 10000);
   });
 
-  it("Should have First Input Delay (c.fid) on the first beacon", function() {
-    var b = tf.beacons[0];
-
-    assert.isDefined(b["c.fid"]);
-    assert.operator(parseInt(b["c.fid"], 10), ">=", 0);
+  it("Should omit First Input Delay (c.fid)", function() {
+    assert.isUndefined(tf.beacons[0]["c.fid"]);
   });
 
   it("Should not have First Input Delay (c.fid) on the second beacon", function() {

@@ -14,19 +14,5 @@ BOOMR_test.init({
     ttiWaitForFrameworkReady: true
   }
 });
-
-// wait for 2 seconds to trigger Framework Ready
-setTimeout(function() {
-  // mark Visually Ready
-  BOOMR.plugins.Continuity.frameworkReady();
-  window.visuallyReady = BOOMR.now();
-
-  // do another 300ms of work
-  BOOMR_test.busy(300);
-
-  // time to interactive should be around this timestamp
-  window.timeToInteractive = BOOMR.now();
-}, 2000);
-
 </script>
 <%= footer %>

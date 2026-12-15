@@ -22,12 +22,8 @@ describe("e2e/05-angular/124-continuity.js", function() {
       assert.equal(tf.beacons[0]["http.initiator"], "spa_hard");
     });
 
-    it("Should have set Time to Visually Ready (c.tti.vr)", function() {
-      assert.isDefined(tf.beacons[0]["c.tti.vr"]);
-    });
-
-    it("Should have set Time to Interactive (c.tti)", function() {
-      assert.isDefined(tf.beacons[0]["c.tti"]);
+    it("Should keep Continuity active without TTI on the hard navigation", function() {
+      t.validateBasicRumContinuity(tf.beacons[0]);
     });
   });
 

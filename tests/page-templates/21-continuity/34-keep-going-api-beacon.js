@@ -11,52 +11,8 @@ describe("e2e/21-continuity/34-keep-going-api-beacon", function() {
     t.ensureBeaconCount(done, 2);
   });
 
-  it("Should have set the Visually Ready to First Paint or domContentLoadedEventEnd (c.tti.vr)", function() {
-    var b = tf.lastBeacon();
-
-    var vr = t.getFirstOrContentfulPaint();
-    var p = window.performance;
-
-    // domContentLoadedEventEnd
-    if (p && p.timing && p.timing.domContentLoadedEventEnd) {
-      vr = Math.max(vr, p.timing.domContentLoadedEventEnd);
-    }
-
-    if (vr) {
-      var st = parseInt(b["rt.tstart"], 10);
-
-      assert.isDefined(b["c.tti.vr"]);
-      assert.closeTo(parseInt(b["c.tti.vr"], 10), vr - st, 20);
-    }
-  });
-
-  it("Should have set the Time to Interactive (c.tti)", function() {
-    var b = tf.lastBeacon();
-
-    if (t.isNavigationTimingSupported()) {
-      var p = window.performance;
-
-      assert.isDefined(b["c.tti"]);
-
-      var tti = parseInt(b["c.tti"], 10);
-
-      assert.operator(tti, ">=", p.timing.domContentLoadedEventEnd - p.timing.navigationStart);
-    }
-  });
-
-  it("Should have set the Time to Interactive Method (c.tti.m)", function() {
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.tti.m"]);
-
-    if (window.PerformanceLongTaskTiming) {
-      assert.equal(b["c.tti.m"], "lt");
-    }
-    else if (window.requestAnimationFrame) {
-      assert.equal(b["c.tti.m"], "raf");
-    }
-    else {
-      assert.equal(b["c.tti.m"], "b");
-    }
+  it("Should report Continuity data without TTI", function() {
+    assert.equal(tf.beacons[0]["http.initiator"], "api_custom_metric");
+    t.validateBasicRumContinuity(tf.beacons[1]);
   });
 });

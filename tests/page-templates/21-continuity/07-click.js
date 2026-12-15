@@ -102,14 +102,7 @@ describe("e2e/21-continuity/07-click", function() {
     assert.equal(parseFloat(b["c.ttfi"]), parseInt(b["c.ttfi"], 10));
   });
 
-  it("Should have First Input Delay (c.fid) (if creating Mouse Events is supported)", function() {
-    if (window.cannotCreateMouseEvent) {
-      return this.skip();
-    }
-
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.fid"]);
-    assert.operator(parseInt(b["c.fid"], 10), ">=", 0);
+  it("Should omit First Input Delay (c.fid)", function() {
+    assert.isUndefined(tf.lastBeacon()["c.fid"]);
   });
 });

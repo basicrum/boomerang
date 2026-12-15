@@ -650,6 +650,20 @@
     done();
   };
 
+  // BasicRum keeps Continuity enabled without TTI, FID, Long Tasks or Page Busy.
+  t.validateBasicRumContinuity = function(beacon) {
+    var omitted = [
+      "c.tti", "c.tti.m", "c.tti.vr", "c.tti.fr", "c.tti.hi", "c.fid",
+      "c.lt", "c.lt.n", "c.lt.tt", "c.t.longtask", "c.b", "c.t.busy"
+    ];
+
+    assert.isDefined(beacon["c.e"], "Continuity should still report its epoch");
+
+    for (var i = 0; i < omitted.length; i++) {
+      assert.isUndefined(beacon[omitted[i]], "Unexpected metric " + omitted[i]);
+    }
+  };
+
   t.validateBeaconWasSent = function(done) {
     var tf = BOOMR.plugins.TestFramework;
 

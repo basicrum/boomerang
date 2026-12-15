@@ -18,9 +18,7 @@ describe("e2e/21-continuity/38-mousedown", function() {
     assert.isUndefined(b["c.t.md"], "c.t.md should have been present");
   });
 
-  it("Should have sent FID metric for mousedown interaction (c.fid)", function() {
-    var b = tf.lastBeacon();
-
-    assert.isDefined(b["c.fid"], "c.fid should have been present");
+  it("Should omit First Input Delay (c.fid)", function() {
+    assert.isUndefined(tf.lastBeacon()["c.fid"]);
   });
 });
