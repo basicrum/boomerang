@@ -210,7 +210,6 @@ BOOMR_check_doc_domain();
 // w is window
 (function(w) {
   var impl, boomr, d, createCustomEvent, dispatchEvent, visibilityState, visibilityChange,
-      basicrumRevision = +"%basicrum_revision%",
       orig_w = w;
 
   // If the window that boomerang is running in is not top level (ie, we're running in an iframe)
@@ -253,11 +252,6 @@ BOOMR_check_doc_domain();
    * @memberof BOOMR
    */
   BOOMR.version = "%boomerang_version%";
-
-  // Keep the build revision private for beacons in case page code changes the public value.
-  if (basicrumRevision) {
-    BOOMR.basicrumRevision = basicrumRevision;
-  }
 
   /**
    * The main document window.
@@ -4627,10 +4621,6 @@ BOOMR_check_doc_domain();
       }
 
       impl.vars.v = impl.version;
-
-      if (basicrumRevision) {
-        impl.vars.v += "+basicrum." + basicrumRevision;
-      }
 
       // If someone overwrote BOOMR.version and it is no longer the same as impl.version, capture that
       if (impl.version !== BOOMR.version) {

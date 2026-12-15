@@ -195,22 +195,20 @@ to change the revision.
 
 ### Basicrum revisions
 
-Use `--build-suffix=basicrum.N` to identify a Basicrum release. Start at `1`
-for each upstream version and increment the number for each Basicrum release.
+Grunt appends `+basicrum.N` to the upstream version in every build. Set
+`basicrumRevision` in `package.json` to `1` for a new upstream version and
+increment it for each subsequent Basicrum release.
 
 ```bash
-grunt build --build-flavor=cutting-edge --build-number=850 --build-suffix=basicrum.1
+grunt build --build-flavor=cutting-edge --build-number=850
 ```
 
-This produces `boomerang-1.850.60.cutting-edge.basicrum.1.min.js`. The `60`
-identifies the cutting-edge flavor. `BOOMR.version` and `BOOMR.getVersion()`
-remain `1.850.60`. The build exposes `BOOMR.basicrumRevision` as the number
-`1` and sends `1.850.60+basicrum.1` in the beacon's existing `v` field.
-Boomerang encodes the plus sign as `%2B` in query strings and form bodies.
+With revision `1`, this produces `boomerang-1.850.60.cutting-edge.basicrum.1.min.js`.
+`BOOMR.version`, `BOOMR.getVersion()` and the decoded beacon field `v` all
+report `1.850.60+basicrum.1`. Use the same version for the Git tag.
 
-Use `1.850.60+basicrum.1` for the corresponding Git tag. The build does not
-create tags. The revision must be a positive JavaScript safe integer written
-without leading zeros. Other suffixes affect the filename only.
+Numbered builds include the revision in the filename by default.
+`--build-suffix` overrides only the filename suffix.
 
 ## Build Flavors
 

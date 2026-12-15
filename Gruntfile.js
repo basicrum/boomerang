@@ -10,7 +10,6 @@ var fse = require("fs-extra");
 var stripJsonComments = require("strip-json-comments");
 var grunt = require("grunt");
 var async = require("async");
-var getBasicrumRevision = require("./lib/basicrum-revision");
 
 //
 // Constants
@@ -72,7 +71,6 @@ var SAUCELABS_CONFIG = {
 
 var LINT_TARGETS = [
   "*.js",
-  "lib/*.js",
   "plugins/*.js",
   "snippets/*.js",
   "tasks/*.js",
@@ -141,9 +139,9 @@ function getConfig() {
   var buildNumber = grunt.option("build-number") || 0;
   var releaseVersion = pkg.releaseVersion + "." + buildNumber;
   var buildRevision = grunt.option("build-revision") || 0;
-  var buildSuffix = grunt.option("build-suffix") || "";
+  var basicrumSuffix = "basicrum." + pkg.basicrumRevision;
+  var buildSuffix = grunt.option("build-suffix") || (buildNumber ? basicrumSuffix : "");
   var buildFlavor = grunt.option("build-flavor") || "";
-  var basicrumRevision = getBasicrumRevision(buildSuffix);
 
   if (buildSuffix) {
     buildSuffix += ".";
@@ -205,7 +203,8 @@ function getConfig() {
   src.push(path.join(pluginsDir, "zzz-last-plugin.js"));
 
   // calculate version string
-  var boomerangVersion = releaseVersion + "." + buildRevision;
+  var upstreamVersion = releaseVersion + "." + buildRevision;
+  var boomerangVersion = upstreamVersion + "+" + basicrumSuffix;
 
   //
   // Snippets
@@ -275,7 +274,7 @@ function getConfig() {
   //
 
   // build file name is based on the version number
-  var buildFilePrefix = "boomerang-" + boomerangVersion;
+  var buildFilePrefix = "boomerang-" + upstreamVersion;
   var buildPathPrefix = path.join(BUILD_PATH, buildFilePrefix);
 
   var testBuildFilePrefix = "boomerang";
@@ -437,10 +436,6 @@ function getConfig() {
               replacement: boomerangVersion
             },
             {
-              pattern: /%basicrum_revision%/g,
-              replacement: String(basicrumRevision)
-            },
-            {
               // strip out BOOMR = window.BOOMR || {}; in plugins
               pattern: /BOOMR\s*=\s*window\.BOOMR\s*\|\|\s*{};/g,
               replacement: ""
@@ -466,7 +461,7 @@ function getConfig() {
           replacements: [
             {
               pattern: /%boomerang_version%/g,
-              replacement: "1.0.0"
+              replacement: boomerangVersion
             },
             {
               // Send beacons to null
@@ -966,16 +961,6 @@ function getConfig() {
       },
       unit: {
         browsers: [DEFAULT_BROWSER]
-      },
-      revision: {
-        browsers: [DEFAULT_BROWSER],
-        options: {
-          files: [
-            "vendor/assertive-chai/dist/assertive-chai.js",
-            "../" + buildReleaseMin,
-            "basicrum-revision.js"
-          ]
-        }
       },
       coverage: {
         browsers: [DEFAULT_BROWSER],
@@ -1695,11 +1680,6 @@ function runForEachFlavor(logName, taskName, args, failOnError, done) {
   process.env.BUILD_FLAVOR = "full";
 
   var argsWithTask = args.concat(taskName);
-
-  if (grunt.option("build-suffix")) {
-    argsWithTask.push("--build-suffix=" + grunt.option("build-suffix"));
-  }
-
   var argsWithTaskAndFlavors = argsWithTask.concat([
     "--parent-flavor-version=" + releaseVersion + ".0",
     "--is-parent-flavor=true",
