@@ -4629,7 +4629,7 @@ BOOMR_check_doc_domain();
       impl.vars.v = impl.version;
 
       if (basicrumRevision) {
-        impl.vars.brum_rev = basicrumRevision;
+        impl.vars.v += "+basicrum." + basicrumRevision;
       }
 
       // If someone overwrote BOOMR.version and it is no longer the same as impl.version, capture that

@@ -203,9 +203,10 @@ grunt build --build-flavor=cutting-edge --build-number=850 --build-suffix=basicr
 ```
 
 This produces `boomerang-1.850.60.cutting-edge.basicrum.1.min.js`. The `60`
-identifies the cutting-edge flavor. `BOOMR.version`, `BOOMR.getVersion()` and
-the beacon parameter `v` remain `1.850.60`. The build exposes
-`BOOMR.basicrumRevision` as the number `1` and sends `brum_rev=1` on beacons.
+identifies the cutting-edge flavor. `BOOMR.version` and `BOOMR.getVersion()`
+remain `1.850.60`. The build exposes `BOOMR.basicrumRevision` as the number
+`1` and sends `1.850.60+basicrum.1` in the beacon's existing `v` field.
+Boomerang encodes the plus sign as `%2B` in query strings and form bodies.
 
 Use `1.850.60+basicrum.1` for the corresponding Git tag. The build does not
 create tags. The revision must be a positive JavaScript safe integer written
