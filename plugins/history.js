@@ -59,8 +59,6 @@
     routeChangeWaitFilterHardNavs: false,
     // whether or not to hook history.replaceState
     monitorReplaceState: true,
-    // helper anchor object used to cleanup urls
-    a: undefined,
     // browser onload happened before our setup
     browserOnloadBeforeSetup: false,
 
@@ -133,8 +131,8 @@
           debugLog("routeChange triggered, sending route_change() event");
 
           if (event.toUrl) {
-            impl.a.href = event.toUrl;
-            event.toUrl = impl.a.href;
+            BOOMR.anchorElement.href = event.toUrl;
+            event.toUrl = BOOMR.anchorElement.href;
           }
 
           BOOMR.plugins.SPA.route_change(null, [event.type, event.fromUrl, event.toUrl]);
@@ -164,8 +162,6 @@
   // register as a SPA plugin
   BOOMR.plugins.SPA.register("History");
 
-  impl.a = BOOMR.window.document.createElement("A");
-
   /* BEGIN_DEBUG */
   /**
    * Debug logging for this instance
@@ -174,7 +170,8 @@
    */
   function debugLog(msg) {
     BOOMR.debug(msg, "History");
-  };
+  }
+
   /* END_DEBUG */
 
   /**
@@ -222,8 +219,8 @@
           // url is an optional param
           if (arguments.length >= 3 && typeof url !== "undefined" && url !== null) {
             // normalize url
-            impl.a.href = url;
-            toUrl = impl.a.href;
+            BOOMR.anchorElement.href = url;
+            toUrl = BOOMR.anchorElement.href;
           }
 
           // only issue route change if a nav is not in progress or the URL is changing
@@ -328,7 +325,7 @@
       });
     }
 
-    // add listener for popstate after page load has occured so that we don't receive an unwanted popstate
+    // add listener for popstate after page load has occurred so that we don't receive an unwanted popstate
     // event at onload
     if (BOOMR.hasBrowserOnloadFired()) {
       aelPopstate();
@@ -353,7 +350,7 @@
     impl.browserOnloadBeforeSetup = BOOMR.hasBrowserOnloadFired();
 
     return true;
-  };
+  }
 
   //
   // Exports
@@ -412,7 +409,7 @@
       BOOMR.plugins.SPA.hook(hadRouteChange, options);
 
       if (!impl.hooked && !impl.browserOnloadBeforeSetup && (!impl.disableHardNav || BOOMR.onloadFired())) {
-        // fire our route change asap so that we can listen for mutatations, etc
+        // fire our route change asap so that we can listen for mutations, etc
         BOOMR.plugins.SPA.route_change();
 
         impl.setRouteChangeInProgress();
@@ -427,19 +424,16 @@
      * Initializes the plugin.
      *
      * @param {object} config Configuration
-     * @param {boolean} [config.History.auto] Whether or not to automatically
-     * instrument the `window.history` object.
-     * If set to `false`, the React snippet should be used.
-     * @param {boolean} [config.History.disableHardNav] Whether or not to disable SPA hard beacons
-     * @param {function} [config.History.routeFilter] Route change filter callback function
-     * @param {function} [config.History.routeChangeWaitFilter] Route change wait filter callback function.
+     * @param {boolean} [config.History.disableHardNav=false] Whether or not to disable SPA hard beacons
+     * @param {function} [config.History.routeFilter=null] Route change filter callback function
+     * @param {function} [config.History.routeChangeWaitFilter=null] Route change wait filter callback function.
      * This is called on each route change, and if returns true, Boomerang will wait for
      * a `BOOMR.plugins.SPA.wait_complete()` call before marking a navigation complete. By default, this only
      * applies to SPA Soft navigations.
-     * @param {boolean} [config.History.routeChangeWaitFilterHardNavs] Whether to apply wait filter on hard navs.
+     * @param {boolean} [config.History.routeChangeWaitFilterHardNavs=false] Whether to apply wait filter on hard navs.
      * If set to `true`, the `routeChangeWaitFilter` function will apply to SPA hard
      * navigations in addition to soft navigations.
-     * @param {boolean} [config.History.monitorReplaceState] Whether or not to hook History.replaceState
+     * @param {boolean} [config.History.monitorReplaceState=true] Whether or not to hook History.replaceState
      *
      * @returns {@link BOOMR.plugins.History} The History plugin for chaining
      * @example <caption>Basic</caption>

@@ -11,6 +11,7 @@ describe("e2e/25-cookie/18-auto-domain", function() {
 
     // Load a new copy of Boomerang without clearing the first page's cookie.
     frame = document.createElement("iframe");
+
     frame.onload = function() {
       var next = frame.contentWindow.BOOMR;
 

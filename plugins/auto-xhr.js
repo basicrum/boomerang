@@ -345,6 +345,10 @@
  *       SPA beacon. If not, drop the pending event.
  *     - Proceed with 0 above.
  *
+ * # Beacon Parameters
+ *
+ * * `spa.n`: Total number of resources (e.g. XHR, images, scripts, etc.) that were fetched during this SPA nav
+ *
  * @class BOOMR.plugins.AutoXHR
  */
 (function() {
@@ -418,7 +422,7 @@
    * @type {number}
    * @default
    */
-  var XHR_STATUS_TIMEOUT        = -1001;
+  var XHR_STATUS_TIMEOUT = -1001;
 
   /**
    * XMLHttpRequest was aborted
@@ -426,18 +430,18 @@
    * @type {number}
    * @default
    */
-  var XHR_STATUS_ABORT          = -999;
+  var XHR_STATUS_ABORT = -999;
 
   /**
-   * An error occured fetching XMLHttpRequest/Fetch resource
+   * An error occurred fetching XMLHttpRequest/Fetch resource
    * @constant
    * @type {number}
    * @default
    */
-  var XHR_STATUS_ERROR          = -998;
+  var XHR_STATUS_ERROR = -998;
 
   /**
-   * An exception occured as we tried to request resource
+   * An exception occurred as we tried to request resource
    * @constant
    * @type {number}
    * @default
@@ -486,7 +490,7 @@
    *
    * @param {string} anchor The anchor object to resolve
    *
-   * @returns {string} The unrelativized URL href
+   * @returns {string} The un-relativized URL href
    * @memberof BOOMR.plugins.AutoXHR
    */
   function getPathName(anchor) {
@@ -522,7 +526,7 @@
    * @param {HTMLAnchorElement} anchor HTML anchor element with URL of the element
    * checked against `BOOMR.xhr_excludes`
    *
-   * @returns {boolean} `true` if intended to be excluded, `false` if it is not in the list of excludables
+   * @returns {boolean} `true` if intended to be excluded, `false` if it is not in the list of exclude-ables
    * @memberof BOOMR.plugins.AutoXHR
    */
   function shouldExcludeXhr(anchor) {
@@ -563,7 +567,7 @@
   }
 
   /**
-   * Disable internal MutationObserver instance. Use this when uninstrumenting the site we're on.
+   * Disable internal MutationObserver instance. Use this when un-instrumenting the site we're on.
    *
    * @method
    * @memberof MutationHandler
@@ -667,12 +671,12 @@
     var ev = {
       type: resource.initiator,
       resource: resource,
-      nodes_to_wait: 0,  // MO resources + xhrs currently outstanding + wait filter (max: 1)
-      total_nodes: 0,  // total MO resources + xhrs + wait filter (max: 1)
-      resources: [],  // resources reported by MO handler (no xhrs)
-      xhr_resources: [],  // resources reported by xhr monitoring (for debugging only)
+      nodes_to_wait: 0, // MO resources + xhrs currently outstanding + wait filter (max: 1)
+      total_nodes: 0, // total MO resources + xhrs + wait filter (max: 1)
+      resources: [], // resources reported by MO handler (no xhrs)
+      xhr_resources: [], // resources reported by xhr monitoring (for debugging only)
       complete: false,
-      aborted: false,  // this event was aborted
+      aborted: false, // this event was aborted
       firedEarlyBeacon: false
     },
         i,
@@ -996,12 +1000,19 @@
       if (BOOMR.utils.inArray(resource.initiator, BOOMR.constants.BEACON_TYPE_SPAS)) {
         self.calculateSpaTimings(resource);
 
-        // If the SPA load was aborted, set the rt.quit and rt.abld flags
-        if (typeof eventIndex === "number" && self.pending_events[eventIndex].aborted) {
-          // Save the URL otherwise it might change before we have a chance to put it on the beacon
-          BOOMR.addVar("pgu", d.URL, true);
-          BOOMR.addVar("rt.quit", "", true);
-          BOOMR.addVar("rt.abld", "", true);
+        if (typeof eventIndex === "number" && self.pending_events[eventIndex]) {
+          // total nodes tracked (e.g. XHR, images, scripts, etc.)
+          if (self.pending_events[eventIndex].total_nodes) {
+            BOOMR.addVar("spa.n", self.pending_events[eventIndex].total_nodes, true);
+          }
+
+          // If the SPA load was aborted, set the rt.quit and rt.abld flags
+          if (self.pending_events[eventIndex].aborted) {
+            // Save the URL otherwise it might change before we have a chance to put it on the beacon
+            BOOMR.addVar("pgu", d.URL, true);
+            BOOMR.addVar("rt.quit", "", true);
+            BOOMR.addVar("rt.abld", "", true);
+          }
         }
       }
 
@@ -1036,7 +1047,7 @@
    * Calculates SPA Back-End and Front-End timings for Hard and Soft
    * SPA navigations.
    *
-   * @param {object} resource Resouce to calculate for
+   * @param {object} resource Resource to calculate for
    *
    * @method
    * @memberof MutationHandler
@@ -1135,7 +1146,7 @@
   /**
    * Will create a new timer waiting for `timeout` milliseconds to wait until a
    * resources load time has ended or should have ended. If the timeout expires
-   * the Resource at `index` will be marked as timedout and result in an error Resource marked with
+   * the Resource at `index` will be marked as timed-out and result in an error Resource marked with
    * [XHR_STATUS_TIMEOUT]{@link AutoXHR#XHR_STATUS_TIMEOUT} as status information.
    *
    * @param {number} timeout - time ot wait for the resource to be loaded
@@ -1374,7 +1385,7 @@
         i,
         l,
         url,
-        exisitingNodeSrcUrlChanged = false,
+        existingNodeSrcUrlChanged = false,
         resourceNum,
         domHeight,
         domWidth,
@@ -1403,12 +1414,12 @@
       // Check that if we've seen this node before, that the src/href in this case is
       // different which means we need to fetch a new Resource from the server
       if (node._bmr && node._bmr.url !== url) {
-        exisitingNodeSrcUrlChanged = true;
+        existingNodeSrcUrlChanged = true;
       }
 
-      if (exisitingNodeSrcUrlChanged) {
+      if (existingNodeSrcUrlChanged) {
         if (typeof node._bmr.listener === "function") {
-          self.load_cb({target: node, type: "changed"});
+          self.load_cb({ target: node, type: "changed" });
           // remove listeners
           node.removeEventListener("load", node._bmr.listener);
           node.removeEventListener("error", node._bmr.listener);
@@ -1435,7 +1446,7 @@
       }
 
       if (node.nodeName === "IMG") {
-        if (node.naturalWidth && !exisitingNodeSrcUrlChanged) {
+        if (node.naturalWidth && !existingNodeSrcUrlChanged) {
           // img already loaded
           return false;
         }
@@ -1450,7 +1461,7 @@
       }
 
       // IFRAMEs whose SRC has changed will not fire a load event again
-      if (node.nodeName === "IFRAME" && exisitingNodeSrcUrlChanged) {
+      if (node.nodeName === "IFRAME" && existingNodeSrcUrlChanged) {
         return false;
       }
 
@@ -1595,6 +1606,7 @@
 
         if (els && els.length) {
           debugLog("Mutation on element node, " + tagName + " cnt: " + els.length);
+
           for (i = 0, l = els.length; i < l; i++) {
             interesting |= this.wait_for_node(els[i], index);
           }
@@ -1638,7 +1650,7 @@
       return -1;
     }
 
-    debugLog("Monitoring " + resource.type +  " URL: " + resource.url + " for event id: " + index);
+    debugLog("Monitoring " + resource.type + " URL: " + resource.url + " for event id: " + index);
 
     // for debugging
     current_event.xhr_resources.push(resource.url);
@@ -1711,6 +1723,7 @@
           if (l > 0) {
             debugLog("Mutation detected (childList), addedNodes cnt: " + l);
           }
+
           /* END_DEBUG */
           for (i = 0; i < l; i++) {
             evt.interesting |= self.wait_for_node(mutation.addedNodes[i], index);
@@ -1725,12 +1738,13 @@
           if (l > 0) {
             debugLog("Mutation detected (childList), removedNodes cnt: " + l);
           }
+
           /* END_DEBUG */
           for (i = 0; i < l; i++) {
             node = mutation.removedNodes[i];
 
             if (node.nodeName === "IFRAME" && node._bmr) {
-              self.load_cb({target: node, type: "removed"});
+              self.load_cb({ target: node, type: "removed" });
             }
           }
         }
@@ -2007,7 +2021,7 @@
         resource.requestPayload = payload;
       }
 
-      BOOMR.fireEvent("xhr_send", {resource: resource});
+      BOOMR.fireEvent("xhr_send", { resource: resource });
 
       handler.addEvent(resource);
 
@@ -2036,7 +2050,7 @@
             var now;
             // check if the response body was used, if not then we'll
             // wait a little bit longer. Hopefully it is a short response
-            // (posibly only containing headers and status) and the entry
+            // (possibly only containing headers and status) and the entry
             // will be available in RT if we wait.
             // We don't detect if the response was consumed from a cloned object
 
@@ -2100,7 +2114,7 @@
               throw e;
             }
           };
-        };
+        }
 
         /**
          * wraps `.then` so that we can in turn wrap onFulfilled or onRejection that
@@ -2150,7 +2164,7 @@
 
             return p;
           };
-        };
+        }
 
         // we can't just wrap functions that read the response (e.g.`.text`, `json`, etc.) or
         // instrument `.body.getReader`'s stream because they might never be called.
@@ -2193,6 +2207,7 @@
               }
 
               resource.response = {};
+
               try {
                 res = response.clone();
                 res.text().then(function(text) {
@@ -2479,8 +2494,8 @@
 
           addListener("load");
           addListener("timeout", XHR_STATUS_TIMEOUT);
-          addListener("error",   XHR_STATUS_ERROR);
-          addListener("abort",   XHR_STATUS_ABORT);
+          addListener("error", XHR_STATUS_ERROR);
+          addListener("abort", XHR_STATUS_ABORT);
         }
 
         resource.url = a.href;
@@ -2654,7 +2669,7 @@
      * Whether or not to measure SPA start time's from the most recent click.
      * @type {boolean}
      */
-    spaStartFromClick: false,
+    spaStartFromClick: true,
 
     /**
      * Whether or not to measuring XHRs is enabled.
@@ -2666,7 +2681,7 @@
      * Whether or not to measure the Fetch API
      * @type {boolean}
      */
-    monitorFetch: false,
+    monitorFetch: true,
 
     /**
      * If the fetch response's bodyUsed flag is false,
@@ -2805,7 +2820,7 @@
     /**
      * Mark this as the time load ended via resources loadEventEnd property, if this resource has been added
      * to the {@link MutationHandler} already notify that the resource has finished.
-     * Otherwise add this call to the lise of Events that occured.
+     * Otherwise add this call to the list of Events that occurred.
      *
      * @param {object} resource Resource
      *
@@ -2924,24 +2939,24 @@
      * Initializes the plugin.
      *
      * @param {object} config Configuration
-     * @param {boolean} [config.instrument_xhr] Whether or not to instrument XHR
-     * @param {string[]} [config.AutoXHR.spaBackEndResources] Default resources to count as
-     * Back-End during a SPA nav
-     * @param {boolean} [config.AutoXHR.monitorFetch] Whether or not to instrument fetch()
-     * @param {number} [config.AutoXHR.fetchBodyUsedWait] If the fetch response's bodyUsed flag is false,
+     * @param {boolean} [config.instrument_xhr=false] Whether or not to instrument XHR
+     * @param {string[]} [config.AutoXHR.spaBackEndResources=["xmlhttprequest", "script", "fetch"]]
+     * Default resources to count as Back-End during a SPA nav
+     * @param {boolean} [config.AutoXHR.monitorFetch=true] Whether or not to instrument fetch()
+     * @param {number} [config.AutoXHR.fetchBodyUsedWait=200] If the fetch response's bodyUsed flag is false,
      * we'll wait this amount of ms before checking RT for an entry. Setting to 0 will disable this feature
-     * @param {boolean|string[]|RegExp[]|function[]} [config.AutoXHR.alwaysSendXhr] Whether or not to send XHR
+     * @param {boolean|string[]|RegExp[]|function[]} [config.AutoXHR.alwaysSendXhr=false] Whether or not to send XHR
      * beacons for every XHR.
-     * @param {boolean} [config.captureXhrRequestResponse] Whether or not to capture an XHR's
+     * @param {boolean} [config.captureXhrRequestResponse=false] Whether or not to capture an XHR's
      * request and response bodies on for the {@link event:BOOMR#xhr_load xhr_load} event.
      * @param {number} [config.AutoXHR.spaIdleTimeout=1000] Timeout for Single Page Applications after the final
-     * resource fetch has completed before calling the SPA navigation complete. Default is 1000ms.
+     * resource fetch has completed before calling the SPA navigation complete (ms).
      * @param {number} [config.AutoXHR.xhrIdleTimeout=50] Timeout for XHRs after final resource fetch has completed
-     * before calling the XHR complete.  Default is 50ms.
+     * before calling the XHR complete (ms).
      * @param {boolean} [config.AutoXHR.xhrRequireChanges=true] Whether or not a XHR beacon will only be triggered
      * if there were DOM changes.
-     * @param {boolean} [config.AutoXHR.spaStartFromClick=false] In Single Page Apps, start tracking
-     * the SPA Soft Navigation from any preceeding clicks.  If false, will start from the most recent pushState.
+     * @param {boolean} [config.AutoXHR.spaStartFromClick=true] In Single Page Apps, start tracking
+     * the SPA Soft Navigation from any preceding clicks.  If false, will start from the most recent pushState.
      *
      * @returns {@link BOOMR.plugins.AutoXHR} The AutoXHR plugin for chaining
      * @memberof BOOMR.plugins.AutoXHR
@@ -2970,6 +2985,8 @@
         BOOMR.instrumentFetch = instrumentFetch;
         BOOMR.uninstrumentFetch = uninstrumentFetch;
 
+        BOOMR.registerEvent("xhr_error");
+
         // Ensure we're only once adding the shouldExcludeXhr
         this.addExcludeFilter(shouldExcludeXhr, null, "shouldExcludeXhr");
 
@@ -2978,7 +2995,7 @@
 
       //
       // Add XHR filters from config
-      // NOTE via config it's just called 'excudeFilters' (for compat), while in the code it's always
+      // NOTE via config it's just called 'excludeFilters' (for compat), while in the code it's always
       // 'xhrExcludeFilters' to differentiate itself from domExcludeFilters
       //
       if (config && config.AutoXHR && config.AutoXHR.excludeFilters && config.AutoXHR.excludeFilters.length > 0) {
@@ -3032,7 +3049,7 @@
             // single resource
             sendResource(resources);
           }
-        };
+        }
 
         var resources = BOOMR.xhr.stop(sendXhrs);
 
@@ -3066,8 +3083,6 @@
           }
         }
       }
-
-      BOOMR.registerEvent("xhr_error");
     },
 
     /**
@@ -3125,7 +3140,7 @@
      * @memberof BOOMR.plugins.AutoXHR
      */
     addExcludeFilter: function(cb, ctx, name) {
-      impl.xhrExcludeFilters.push({cb: cb, ctx: ctx, name: name});
+      impl.xhrExcludeFilters.push({ cb: cb, ctx: ctx, name: name });
     },
 
     /**
@@ -3144,7 +3159,7 @@
      * @memberof BOOMR.plugins.AutoXHR
      */
     addDomExcludeFilter: function(cb, ctx, name) {
-      impl.domExcludeFilters.push({cb: cb, ctx: ctx, name: name});
+      impl.domExcludeFilters.push({ cb: cb, ctx: ctx, name: name });
     },
 
     /**

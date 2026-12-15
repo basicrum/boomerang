@@ -114,7 +114,11 @@
 
       // FCP and LCP
       BOOMR.addVar("pt.fcp", Math.floor(fcpLcp - pageShowStart), true);
-      BOOMR.addVar("pt.lcp", Math.floor(fcpLcp - pageShowStart), true);
+
+      if (typeof BOOMR.window.LargestContentfulPaint === "function") {
+        // verify LCP support first
+        BOOMR.addVar("pt.lcp", Math.floor(fcpLcp - pageShowStart), true);
+      }
 
       if (BOOMR.plugins.PageParams) {
         // re-attach any dimensions to this beacon
@@ -220,7 +224,7 @@
      * Initializes the plugin.
      *
      * @param {object} config Configuration
-     * @param {number} config.minimumDwellTime Minimum dwell time before a beacon is sent
+     * @param {number} [config.minimumDwellTime=500] Minimum dwell time before a beacon is sent (ms)
      *
      * @returns {@link BOOMR.plugins.BFCache} The BFCache plugin for chaining
      * @memberof BOOMR.plugins.BFCache
@@ -280,22 +284,21 @@
      */
     notRestoredReasons: function() {
       if (!impl.notRestoredReasons ||
-          !impl.notRestoredReasons.blocked) {
+          !impl.notRestoredReasons.reasons ||
+          impl.notRestoredReasons.reasons.length === 0) {
         return;
       }
 
       // get top-level frame reasons
-      var reasons = [];
-
-      if (impl.notRestoredReasons.reasons.length) {
-        reasons = [].concat(impl.notRestoredReasons.reasons);
-      }
+      var reasons = [].concat(impl.notRestoredReasons.reasons.map(function(r) {
+        return r.reason;
+      }));
 
       // get any children frame ids or names
       if (impl.notRestoredReasons.children) {
         reasons = reasons.concat(impl.notRestoredReasons.children
           .filter(function(c) {
-            return c.blocked;
+            return c.reasons && c.reasons.length;
           })
           .map(function(c) {
             if (c.id) {

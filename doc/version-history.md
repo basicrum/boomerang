@@ -1,5 +1,46 @@
 # Boomerang Release Notes
 
+## 1.850.0 (Mar 23, 2026)
+
+### New Features
+
+* Issue 0867: AutoXHR: Add total number of resources tracked as `spa.n`
+* Issue 1213: Boomerang: Prerendered Support Part 3
+* Issue 1210: Boomerang: Smarter defaults for 2024+
+* Issue 1222: EventTiming: Name
+* Issue 1209: EventTiming: Input and Processing times
+* Issue 1201: ResTiming: Added contentType, deliveryType, renderBlockingStatus, responseStatus, firstInterimResponseStart, criticalCHRestart
+
+### Bug Fixes
+
+* Issue 1192: BFCache: NotRestoredReasons API change to final shape
+* Issue 1217: BFCache: Don't include LCP metric if not supported by browser
+* Issue 1155: Boomerang: Strip HTTP Basic Auth from URLs
+* Issue 1220: Continuity: Fix TTFI when EventTiming plugin is missing
+* Issue 1212: Continuity: Read buffered Long Tasks
+* Issue 1196: EventTiming: Add `c.ttfi` whenever we calculate FID
+* Issue 1197: Loader Snippet: Append to BODY if available
+* Issue 1207: Loader Snippet: v16 final
+* Issue 1203: PaintTiming: Reset LCP data on new events
+
+### Misc
+
+* Issue 1221: Boomerang: Add an immutable copy of the boomerang version number so that other code on the page cannot change it
+* Issue 1219: Boomerang: `arrayFind()` optimizations
+* Issue 1211: Build: Switch npm run commands to use local `node_modules/.bin/`
+* Issue 1202: Build: `package.json`: Fix dependencies (and remove unused ones)
+* Issue 1218: BW: Add SPA bandwidth plugin test
+* Issue 1178: BW: Added testing for bandwidth plugin
+* Issue 1208: Lint: New ESLint rules
+* Issue 1205: Tests: Test fixes
+* Issue 1214: Tests: Tweak numbers for intermittently failing tests
+
+## 1.815.1 (Aug 15, 2025)
+
+### Bug Fixes
+
+* `package.json`: Removes `postinstall` NPM step so `npm install boomerangjs` succeeds without dev dependencies
+
 ## 1.815.0 (Sep 30, 2024)
 
 ### New Features
@@ -15,12 +56,16 @@
   * Page Load Time `t_done`
   * There are more timers that will need to be offset, and work will continue in future versions.
 
+### Bug Fixes
+
+* Issue 1195: RT: Ensure delta for t_done doesn't wipe out rt.end
+
 ## 1.803.0 (March 7, 2024)
 
 ### Bug Fixes
 
 * Issue 1190: SPA: Only append OriginTrials if document.head.append is available
-* Issue 1189: BW: Change default HTTPS behaviour of bandwidth test to "run"
+* Issue 1189: BW: Change default HTTPS behavior of bandwidth test to "run"
 * Issue 1187: BFCache: Set Page Dimensions: Page Group, AB, Custom Dimensions
 * Issue 1185: Continuity: Ignore errors from Battery API
 * Issue 1183: History: Clarify documentation about routeChangeWaitFilter
@@ -104,13 +149,13 @@
 * Issue 1125: PaintTiming: Only include `pt.lcp.src` and `pt.lcp.el` on the `pt.lcp` beacon
 * Issue 1142: EventTiming: Ensure timestamps and durations are rounded to nearest ms
 * Issue 1143: EventTiming: Add additional serialized event mappings
-* Issue 1145: EventTiming: interactionToNextPaint() API should return the latest
-* Issue 1144: Continuity: Don't add c.cls.d or c.cls.topid if there were no CLS
-* Issue 1146: RT: Don't update cookie on beacon_url change
+* Issue 1145: EventTiming: `interactionToNextPaint()` API should return the latest
+* Issue 1144: Continuity: Don't add `c.cls.d` or `c.cls.topid` if there were no CLS
+* Issue 1146: RT: Don't update cookie on `beacon_url` change
 
 ### Misc
 
-* Issue 1119: Tests: Fix many Docker failures, Remove PhantomJS, fix Dockerfiles
+* Issue 1119: Tests: Fix many Docker failures, Remove PhantomJS, fix Dockerfile
 * Issue 1130: Build: Strip [BOOMR.info](http://BOOMR.info), .warn, .error on production builds
 * Issue 1141: Docs: Memory's dev.mem
 
@@ -725,7 +770,7 @@
 ### Bug Fixes
 
 * Issue 555: Ensure we don't clobber `cross_domain_url` if it has a query param already
-* Issue 557: AutoXHR: Only capture `reponseText` or `responseXML` if the type is set
+* Issue 557: AutoXHR: Only capture `responseText` or `responseXML` if the type is set
 
 ## 1.449.1490889765 (March 30, 2017)
 

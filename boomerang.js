@@ -348,7 +348,7 @@ BOOMR_check_doc_domain();
    * JavaScript execution.
    */
   dispatchEvent = function(e_name, e_data, async) {
-    var ev = createCustomEvent(e_name, {"detail": e_data});
+    var ev = createCustomEvent(e_name, { "detail": e_data });
 
     if (!ev) {
       return;
@@ -491,6 +491,10 @@ BOOMR_check_doc_domain();
     // Private Members
     //
 
+    // Internal, unchangeable version string.
+    // We use this internally as the true boomerang version since BOOMR.version can be changed by outside code.
+    version: "%boomerang_version%",
+
     // Beacon URL
     beacon_url: "",
 
@@ -542,6 +546,9 @@ BOOMR_check_doc_domain();
     // Whether or not to strip the Query String
     strip_query_string: false,
 
+    // Whether or not to strip HTTP Basic Auth in URLs
+    strip_basic_auth: true,
+
     // Whether or not the page's 'onload' event has fired
     onloadFired: false,
 
@@ -554,8 +561,8 @@ BOOMR_check_doc_domain();
     // All Boomerang cookies will be created with SameSite=Lax by default
     same_site_cookie: "Lax",
 
-    // All Boomerang cookies will be without Secure attribute by default
-    secure_cookie: false,
+    // All Boomerang cookies will be with Secure attribute by default
+    secure_cookie: true,
 
     // Sometimes we would like to be able to set the SameSite=None from a Boomerang plugin
     forced_same_site_cookie_none: false,
@@ -711,7 +718,7 @@ BOOMR_check_doc_domain();
        * Fired when a beacon is about to be sent.
        *
        * The subscriber can still add variables to the beacon at this point,
-       * either by modifying the `vars` paramter or calling {@link BOOMR.addVar}.
+       * either by modifying the `vars` parameter or calling {@link BOOMR.addVar}.
        *
        * @event BOOMR#before_beacon
        * @property {object} vars Beacon variables
@@ -1098,6 +1105,7 @@ BOOMR_check_doc_domain();
       // only call handlers at the time of fireEvent (and not handlers that are
       // added during this callback to avoid an infinite loop)
       handlersLen = handlers.length;
+
       for (i = 0; i < handlersLen; i++) {
         try {
           handler = handlers[i];
@@ -1105,6 +1113,9 @@ BOOMR_check_doc_domain();
         }
         catch (err) {
           BOOMR.addError(err, "fireEvent." + e_name + "<" + i + ">");
+
+          // debug log the stack too
+          BOOMR.debug(err ? err.stack : "unknown stack");
         }
       }
 
@@ -1132,7 +1143,7 @@ BOOMR_check_doc_domain();
      * Notes when a SPA navigation has happened.
      */
     spaNavigation: function() {
-      // a SPA navigation occured, force onloadfired to true
+      // a SPA navigation occurred, force onloadfired to true
       impl.onloadfired = true;
     },
 
@@ -1223,6 +1234,14 @@ BOOMR_check_doc_domain();
   // we don't overwrite anything additional that was added to BOOMR before this
   // was called... for example, a plugin.
   boomr = {
+    /**
+     * Returns the internal, unchangeable Boomerang version string.
+     * @returns {string} Boomerang version
+     */
+    getVersion: function() {
+      return impl.version;
+    },
+
     /**
      * The timestamp when boomerang.js showed up on the page.
      *
@@ -1575,7 +1594,7 @@ BOOMR_check_doc_domain();
        * @memberof BOOMR.utils
        */
       setCookie: function(name, subcookies, max_age) {
-        var value, nameval, savedval, c, exp;
+        var value, nameVal, savedVal, c, exp;
 
         if (!name || !BOOMR.session.domain || typeof subcookies === "undefined") {
           BOOMR.debug("Invalid parameters or site domain: " + name + "/" + subcookies + "/" + BOOMR.session.domain);
@@ -1596,10 +1615,10 @@ BOOMR_check_doc_domain();
           return true;
         }
 
-        nameval = name + "=\"" + value + "\"";
+        nameVal = name + "=\"" + value + "\"";
 
-        if (nameval.length < 500) {
-          c = [nameval, "path=/", "domain=" + BOOMR.session.domain];
+        if (nameVal.length < 500) {
+          c = [nameVal, "path=/", "domain=" + BOOMR.session.domain];
 
           if (typeof max_age === "number") {
             exp = new Date();
@@ -1649,11 +1668,11 @@ BOOMR_check_doc_domain();
           BOOMR.cookies[name] = undefined;
 
           // confirm cookie was set (could be blocked by user's settings, etc.)
-          savedval = this.getRawCookie(name);
+          savedVal = this.getRawCookie(name);
 
           // the saved cookie should be the same or undefined in the case of removeCookie
-          if (value === savedval ||
-              (typeof savedval === "undefined" && typeof max_age === "number" && max_age <= 0)) {
+          if (value === savedVal ||
+              (typeof savedVal === "undefined" && typeof max_age === "number" && max_age <= 0)) {
             // re-set the cached value
             BOOMR.cookies[name] = value;
 
@@ -1665,10 +1684,10 @@ BOOMR_check_doc_domain();
             return true;
           }
 
-          BOOMR.warn("Saved cookie value doesn't match what we tried to set:\n" + value + "\n" + savedval);
+          BOOMR.warn("Saved cookie value doesn't match what we tried to set:\n" + value + "\n" + savedVal);
         }
         else {
-          BOOMR.warn("Cookie too long: " + nameval.length + " " + nameval);
+          BOOMR.warn("Cookie too long: " + nameVal.length + " " + nameVal);
         }
 
         BOOMR.addVar("nocookie", 1);
@@ -1691,7 +1710,7 @@ BOOMR_check_doc_domain();
       getSubCookies: function(cookie) {
         var cookies_a,
             i, l, kv,
-            gotcookies = false,
+            gotCookies = false,
             cookies = {};
 
         if (!cookie) {
@@ -1713,11 +1732,11 @@ BOOMR_check_doc_domain();
             // just in case there's no value
             kv.push("");
             cookies[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1]);
-            gotcookies = true;
+            gotCookies = true;
           }
         }
 
-        return gotcookies ? cookies : null;
+        return gotCookies ? cookies : null;
       },
 
       /**
@@ -1806,7 +1825,7 @@ BOOMR_check_doc_domain();
        *
        * @returns {object|null} Returns object retrieved from localStorage.
        *                       Returns undefined if not found or expired.
-       *                       Returns null if parameters are invalid or an error occured
+       *                       Returns null if parameters are invalid or an error occurred
        *
        * @memberof BOOMR.utils
        */
@@ -1870,7 +1889,7 @@ BOOMR_check_doc_domain();
        * @memberof BOOMR.utils
        */
       setLocalStorage: function(name, items, max_age) {
-        var data, value, savedval;
+        var data, value, savedVal;
 
         if (!name || !impl.localStorageSupported || typeof items !== "object") {
           return false;
@@ -1880,7 +1899,7 @@ BOOMR_check_doc_domain();
         BOOMR.utils.mark("set_local_storage");
         /* END_DEBUG */
 
-        data = {"items": items};
+        data = { "items": items };
 
         if (typeof max_age === "number") {
           data.expires = BOOMR.now() + (max_age * 1000);
@@ -1892,9 +1911,9 @@ BOOMR_check_doc_domain();
           try {
             w.localStorage.setItem(impl.LOCAL_STORAGE_PREFIX + name, value);
             // confirm storage was set (could be blocked by user's settings, etc.)
-            savedval = w.localStorage.getItem(impl.LOCAL_STORAGE_PREFIX + name);
+            savedVal = w.localStorage.getItem(impl.LOCAL_STORAGE_PREFIX + name);
 
-            if (value === savedval) {
+            if (value === savedVal) {
               return true;
             }
           }
@@ -1902,7 +1921,7 @@ BOOMR_check_doc_domain();
             // Empty
           }
 
-          BOOMR.warn("Saved storage value doesn't match what we tried to set:\n" + value + "\n" + savedval);
+          BOOMR.warn("Saved storage value doesn't match what we tried to set:\n" + value + "\n" + savedVal);
         }
         else {
           BOOMR.warn("Storage items too large: " + value.length + " " + value);
@@ -1924,6 +1943,7 @@ BOOMR_check_doc_domain();
         if (!name || !impl.localStorageSupported) {
           return false;
         }
+
         try {
           w.localStorage.removeItem(impl.LOCAL_STORAGE_PREFIX + name);
 
@@ -1937,8 +1957,10 @@ BOOMR_check_doc_domain();
       },
 
       /**
-       * Cleans up a URL by removing the query string (if configured), and
-       * limits the URL to the specified size.
+       * Cleans up a URL by removing the query string (if configured),
+       * converting relative URLs into absolute,
+       * removing HTTP Basic Auth (if configured),
+       * and limits the URL to the specified size.
        *
        * @param {string} url URL to clean
        * @param {number} urlLimit Maximum size, in characters, of the URL
@@ -1954,6 +1976,16 @@ BOOMR_check_doc_domain();
 
         if (impl.strip_query_string) {
           url = url.replace(/\?.*/, "?qs-redacted");
+        }
+
+        // strip HTTP Basic Auth (credentials)
+        if (impl.strip_basic_auth) {
+          BOOMR.anchorElement.href = url;
+
+          BOOMR.anchorElement.username = "";
+          BOOMR.anchorElement.password = "";
+
+          url = BOOMR.anchorElement.href;
         }
 
         if (typeof urlLimit !== "undefined" && url && url.length > urlLimit) {
@@ -2089,32 +2121,40 @@ BOOMR_check_doc_domain();
        *
        * @param {Array} array The array to iterate over
        * @param {Function} predicate The function invoked per iteration
+       * @param {boolean} reverse true if this is a reverse search
        *
-       * @returns {Array} Returns the value of first element that satisfies
-       * the predicate
+       * @returns {any} Returns the value of first (or last if reverse is true)
+       * element that satisfies the predicate.
        *
        * @memberof BOOMR.utils
        */
-      arrayFind: function(array, predicate) {
+      arrayFind: function(array, predicate, reverse) {
         if (!(this.isArray(array) || (array && typeof array.length === "number")) ||
             typeof predicate !== "function") {
           return undefined;
         }
 
-        if (typeof array.find === "function") {
+        if (reverse && typeof array.findLast === "function") {
+          return array.findLast(predicate);
+        }
+        else if (!reverse && typeof array.find === "function") {
           return array.find(predicate);
         }
         else {
-          var index = -1,
-              length = array.length,
+          // Fallback if either find or findLast is not available
+          var index = reverse ? array.length - 1 : 0,
+              end = reverse ? -1 : array.length,
+              increment = reverse ? -1 : 1,
               value;
 
-          while (++index < length) {
+          while (index !== end) {
             value = array[index];
 
             if (predicate(value, index, array)) {
               return value;
             }
+
+            index += increment;
           }
 
           return undefined;
@@ -2182,15 +2222,15 @@ BOOMR_check_doc_domain();
        * - An object containing the observer and the timer object:
        *   `{ observer: <MutationObserver>, timer: <Timeout Timer if any> }`
        * - The caller can use this to disconnect the observer at any point
-       *   by calling `retval.observer.disconnect()`
-       * - Note that the caller should first check to see if `retval.observer`
+       *   by calling `retVal.observer.disconnect()`
+       * - Note that the caller should first check to see if `retVal.observer`
        *   is set before calling `disconnect()` as it may have been cleared automatically.
        *
        * @memberof BOOMR.utils
        */
       addObserver: function(el, config, timeout, callback, callback_data, callback_ctx) {
         var MO, zs,
-            o = {observer: null, timer: null};
+            o = { observer: null, timer: null };
 
         /* BEGIN_DEBUG */
         BOOMR.utils.mark("add_observer");
@@ -2287,11 +2327,11 @@ BOOMR_check_doc_domain();
           el.attachEvent("on" + type, fn);
         }
 
-        // ensure the type arry exists
+        // ensure the type array exists
         impl.listenerCallbacks[type] = impl.listenerCallbacks[type] || [];
 
         // save a reference to the target object and function
-        impl.listenerCallbacks[type].push({ el: el, fn: fn});
+        impl.listenerCallbacks[type].push({ el: el, fn: fn });
       },
 
       /**
@@ -2390,7 +2430,7 @@ BOOMR_check_doc_domain();
         }
 
         if (typeof url === "string") {
-          l = BOOMR.window.document.createElement("a");
+          l = BOOMR.anchorElement;
           l.href = url;
         }
         else if (typeof url === "object" && typeof url.search === "string") {
@@ -2719,14 +2759,14 @@ BOOMR_check_doc_domain();
        */
       hashString: function(string) {
         string = encodeURIComponent(string);
-        var hval = 0x811c9dc5;
+        var hashVal = 0x811c9dc5;
 
         for (var i = 0; i < string.length; i++) {
-          hval = hval ^ string.charCodeAt(i);
-          hval += (hval << 1) + (hval << 4) + (hval << 7) + (hval << 8) + (hval << 24);
+          hashVal = hashVal ^ string.charCodeAt(i);
+          hashVal += (hashVal << 1) + (hashVal << 4) + (hashVal << 7) + (hashVal << 8) + (hashVal << 24);
         }
 
-        var hash = (hval >>> 0).toString() + string.length;
+        var hash = (hashVal >>> 0).toString() + string.length;
 
         return parseInt(hash).toString(36);
       },
@@ -2815,7 +2855,7 @@ BOOMR_check_doc_domain();
             }
           }
 
-          // 3.3 Mac OS embeded browser
+          // 3.3 Mac OS embedded browser
           // eslint-disable-next-line max-len
           result = uaString.match(/^Mozilla\/\d+(?:\.\d+)* \(Macintosh;.*Mac OS X \d+(?:_\d+)*\) AppleWebKit\/\d+(?:\.\d+)* \(KHTML, like Gecko\)$/);
 
@@ -2868,7 +2908,7 @@ BOOMR_check_doc_domain();
         var node = elementNode;
 
         // checks to see if a node is valid (element type, not null)
-        // NOTE: Also sets the funtion-local `node` as the next node to iterate over
+        // NOTE: Also sets the function-local `node` as the next node to iterate over
         function validateAndSetNode(nodeToCheck, isParent) {
           var isValid = true;
 
@@ -2926,7 +2966,7 @@ BOOMR_check_doc_domain();
           // check if parent of this node is valid
           var parentIsValid = validateAndSetNode(node.parentNode, true);
 
-          // if we don't have three tagnames in the selector yet,
+          // if we don't have three tag names in the selector yet,
           // or we do but this is the last valid one, add class if exists
           if (cssSelectors.length < 3 || (cssSelectors.length >= 3 && !parentIsValid)) {
             var nodeClass = node.tagName.toLowerCase();
@@ -2937,8 +2977,8 @@ BOOMR_check_doc_domain();
 
             cssSelectors.unshift(nodeClass);
           }
-          // if > 3 tagnames in selector and parent is valid,
-          // add an asterick if there is not one already
+          // if > 3 tag names in selector and parent is valid,
+          // add an asterisk if there is not one already
           else if (cssSelectors[0] !== "*") {
             cssSelectors.unshift("*");
           }
@@ -3057,38 +3097,38 @@ BOOMR_check_doc_domain();
      * All plugins' `init()` functions will be called with the same config as well.
      *
      * @param {object} config Configuration object
-     * @param {boolean} [config.autorun] By default, boomerang runs automatically
+     * @param {boolean} [config.autorun=true] By default, boomerang runs automatically
      * and attaches its `page_ready` handler to the `window.onload` event.
      * If you set `autorun` to `false`, this will not happen and you will
      * need to call {@link BOOMR.page_ready} yourself.
-     * @param {string} config.beacon_auth_key Beacon authorization key value
-     * @param {string} config.beacon_auth_token Beacon authorization token.
-     * @param {boolean} config.beacon_with_credentials Sends beacon with credentials
-     * @param {boolean} config.beacon_disable_sendbeacon Disables `navigator.sendBeacon()` support
-     * @param {string} config.beacon_url The URL to beacon results back to.
+     * @param {string} [config.beacon_auth_key="Authorization"] Beacon authorization key value
+     * @param {string} [config.beacon_auth_token=""] Beacon authorization token.
+     * @param {boolean} [config.beacon_with_credentials=false] Sends beacon with credentials
+     * @param {boolean} [config.beacon_disable_sendbeacon=false] Disables `navigator.sendBeacon()` support
+     * @param {string} [config.beacon_url=""] The URL to beacon results back to.
      * If not set, no beacon will be sent.
-     * @param {boolean} config.beacon_url_force_https Forces protocol-relative Beacon URLs to HTTPS
-     * @param {string} config.beacon_type `GET`, `POST` or `AUTO`
-     * @param {string} [config.site_domain] The domain that all cookies should be set on
+     * @param {boolean} [config.beacon_url_force_https=true] Forces protocol-relative Beacon URLs to HTTPS
+     * @param {string} [config.beacon_type="AUTO"] `GET`, `POST` or `AUTO`
+     * @param {boolean} [config.strip_basic_auth=true] Whether or not to strip authentication data from all URLs
+     * @param {string} [config.site_domain=(auto detected)] The domain that all cookies should be set on
      * Defaults to the last two hostname labels, with exceptions for known suffixes.
      * Set this explicitly for unlisted public suffixes or to limit cookie sharing.
      * Set this to a falsy value to disable all cookies.
-     * @param {boolean} [config.strip_query_string] Whether or not to strip query strings from all URLs
+     * @param {boolean} [config.strip_query_string=false] Whether or not to strip query strings from all URLs
      *   (e.g. `u`, `pgu`, etc.)
-     * @param {string} [config.user_ip] Despite its name, this is really a free-form
+     * @param {string} [config.user_ip=""] Despite its name, this is really a free-form
      * string used to uniquely identify the user's current internet
      * connection. It's used primarily by the bandwidth test to determine
      * whether it should re-measure the user's bandwidth or just use the
      * value stored in the cookie. You may use IPv4, IPv6 or anything else
      * that you think can be used to identify the user's network connection.
-     * @param {string} [config.same_site_cookie] Used for creating cookies with `SameSite` with one
+     * @param {string} [config.same_site_cookie="Lax"] Used for creating cookies with `SameSite` with one
      *   of the following values: `None`, `Lax` or `Strict`.
-     * @param {boolean} [config.secure_cookie] When `true` all cookies will be created with `Secure` flag.
-     * @param {boolean} [config.request_client_hints] When `true`, gather high entropy values for Architecture,
+     * @param {boolean} [config.secure_cookie=true] When `true` all cookies will be created with `Secure` flag.
+     * @param {boolean} [config.request_client_hints=false] When `true`, gather high entropy values for Architecture,
      * Model and Platform data from navigator.userAgentData.
-     * @param {boolean} [config.no_unload] Disables all unload handlers and the Unload beacons
+     * @param {boolean} [config.no_unload=false] Disables all unload handlers and the Unload beacons
      * @param {function} [config.log] Logger to use. Set to `null` to disable logging.
-     * @param {function} [<plugins>] Each plugin has its own section
      *
      * @returns {BOOMR} Boomerang object
      *
@@ -3107,6 +3147,7 @@ BOOMR_check_doc_domain();
             "beacon_type",
             "site_domain",
             "strip_query_string",
+            "strip_basic_auth",
             "user_ip",
             "same_site_cookie",
             "secure_cookie",
@@ -3349,6 +3390,7 @@ BOOMR_check_doc_domain();
 
         // Listen for FORM submissions
         forms = d.getElementsByTagName("form");
+
         for (iterator = 0; iterator < forms.length; iterator++) {
           BOOMR.utils.addListener(forms[iterator], "submit", impl.createCallbackHandler("form_submit"));
         }
@@ -3577,24 +3619,24 @@ BOOMR_check_doc_domain();
      * @memberof BOOMR
      */
     setImmediate: function(fn, data, cb_data, cb_scope) {
-      var cb, cstack;
+      var cb, callStack;
 
       /* BEGIN_DEBUG */
       // DEBUG: This is to help debugging, we'll see where setImmediate calls were made from
       if (typeof Error !== "undefined") {
-        cstack = new Error();
-        cstack = cstack.stack ? cstack.stack.replace(/^Error/, "Called") : undefined;
+        callStack = new Error();
+        callStack = callStack.stack ? callStack.stack.replace(/^Error/, "Called") : undefined;
       }
       /* END_DEBUG */
 
       cb = function() {
-        fn.call(cb_scope || null, data, cb_data || {}, cstack);
+        fn.call(cb_scope || null, data, cb_data || {}, callStack);
         cb = null;
       };
 
       if (w.requestIdleCallback) {
         // set a timeout since rIC doesn't get called reliably in chrome headless
-        w.requestIdleCallback(cb, {timeout: 1000});
+        w.requestIdleCallback(cb, { timeout: 1000 });
       }
       else if (w.setImmediate) {
         w.setImmediate(cb);
@@ -3709,7 +3751,7 @@ BOOMR_check_doc_domain();
     }),
 
     /**
-     * An mapping of visibliity event states to the latest time they happened
+     * An mapping of visibility event states to the latest time they happened
      *
      * @type {object}
      *
@@ -4198,7 +4240,7 @@ BOOMR_check_doc_domain();
     /**
      * Determines if Boomerang can send a beacon.
      *
-     * Queryies all plugins to see if they implement `readyToSend()`,
+     * Queries all plugins to see if they implement `readyToSend()`,
      * and if so, that they return `true`.
      *
      * If not, the beacon cannot be sent.
@@ -4501,7 +4543,12 @@ BOOMR_check_doc_domain();
       var isSPA = BOOMR.utils.inArray(impl.vars["http.initiator"], BOOMR.constants.BEACON_TYPE_SPAS);
       var isPageLoad = typeof impl.vars["http.initiator"] === "undefined" || isSPA;
 
-      if (!impl.vars.pgu) {
+      if (impl.vars.pgu) {
+        // ensure we're stripping the hash for non-SPAs
+        impl.vars.pgu = isSPA ? impl.vars.pgu : impl.vars.pgu.replace(/#.*/, "");
+      }
+      else {
+        // use the document.URL, stripping the hash for non-SPAs
         impl.vars.pgu = isSPA ? d.URL : d.URL.replace(/#.*/, "");
       }
 
@@ -4525,7 +4572,12 @@ BOOMR_check_doc_domain();
         delete impl.vars.r;
       }
 
-      impl.vars.v = BOOMR.version;
+      impl.vars.v = impl.version;
+
+      // If someone overwrote BOOMR.version and it is no longer the same as impl.version, capture that
+      if (impl.version !== BOOMR.version) {
+        impl.vars["v.c"] = BOOMR.version;
+      }
 
       // Snippet version, if available
       if (BOOMR.snippetVersion) {
@@ -4710,7 +4762,7 @@ BOOMR_check_doc_domain();
       // get high- and low-priority variables first, which remove any of
       // those vars from data
       urlFirst = this.getVarsOfPriority(data, -1);
-      urlLast  = this.getVarsOfPriority(data, 1);
+      urlLast = this.getVarsOfPriority(data, 1);
 
       // merge the 3 lists
       params = urlFirst.concat(this.getVarsOfPriority(data, 0), urlLast);
@@ -4745,7 +4797,7 @@ BOOMR_check_doc_domain();
 
       //
       // Try the sendBeacon API first.
-      // But if beacon_type is set to "GET", dont attempt
+      // But if beacon_type is set to "GET", don't attempt
       // sendBeacon API call
       //
       if (w && w.navigator &&
@@ -4800,6 +4852,7 @@ BOOMR_check_doc_domain();
 
         // Send a form-encoded XHR POST beacon
         xhr = new (BOOMR.window.orig_XMLHttpRequest || BOOMR.orig_XMLHttpRequest || BOOMR.window.XMLHttpRequest)();
+
         try {
           this.sendXhrPostBeacon(xhr, paramsJoined);
         }
@@ -4947,7 +5000,7 @@ BOOMR_check_doc_domain();
         var newTs = ts - actSt;
 
         // return the offset (at least 1ms)
-        return newTs >= 0 ? Math.max(1, newTs) : ts;
+        return Math.max(1, newTs);
       }
     },
 
@@ -4999,16 +5052,17 @@ BOOMR_check_doc_domain();
     /* END_DEBUG */
   };
 
+  // Cache an <a> element for use in cleaning up URLs
+  BOOMR.anchorElement = BOOMR.window.document.createElement("a");
+
   // if not already set already on BOOMR, determine the URL
   if (!BOOMR.url) {
     boomr.url = boomr.utils.getMyURL();
   }
   else {
-    // canonicalize the URL
-    var a = BOOMR.window.document.createElement("a");
-
-    a.href = BOOMR.url;
-    boomr.url = a.href;
+    // canonical-ize the URL
+    BOOMR.anchorElement.href = BOOMR.url;
+    boomr.url = BOOMR.anchorElement.href;
   }
 
   delete BOOMR_start;
@@ -5279,6 +5333,7 @@ BOOMR_check_doc_domain();
       }
 
       setup();
+
       for (var objectIndex = 0; objectIndex < objects.length; objectIndex++) {
         var objectKey = objects[objectIndex];
 
@@ -5300,7 +5355,7 @@ BOOMR_check_doc_domain();
             propertyNames = Object.getOwnPropertyNames(freshWindow[objectKey]);
           }
           catch (e) {
-            ;
+            // NOP
           }
 
           for (var i = 0; i < propertyNames.length; i++) {
@@ -5309,6 +5364,7 @@ BOOMR_check_doc_domain();
 
           if (freshWindow[objectKey].prototype) {
             propertyNames = Object.getOwnPropertyNames(freshWindow[objectKey].prototype);
+
             for (var i = 0; i < propertyNames.length; i++) {
               checkWindowObject([objectKey, "prototype", propertyNames[i]].join("."));
             }

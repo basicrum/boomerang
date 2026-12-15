@@ -231,7 +231,7 @@
       BOOMR.addVar("pt.lcp", BOOMR.getPrerenderedOffset(impl.lcp.time), true);
 
       if (impl.lcp.src) {
-        BOOMR.addVar("pt.lcp.src", impl.lcp.src, true);
+        BOOMR.addVar("pt.lcp.src", BOOMR.utils.cleanupURL(impl.lcp.src), true);
       }
 
       if (impl.lcp.el) {
@@ -247,7 +247,7 @@
       }
 
       if (impl.lcp.srcset) {
-        BOOMR.addVar("pt.lcp.srcset", impl.lcp.srcset, true);
+        BOOMR.addVar("pt.lcp.srcset", impl.cleanedSrcSet(impl.lcp.srcset), true);
       }
 
       if (impl.lcp.sizes) {
@@ -261,6 +261,30 @@
       if (!data.early) {
         impl.lcpDataSent = true;
       }
+    },
+
+    /**
+     * Cleans the srcset by removing any embedded credentials
+     *
+     * @param {string} srcset The srcset string
+     *
+     * @returns {string} The cleaned srcset
+     */
+    cleanedSrcSet: function(srcset) {
+      // srcset is split by comma
+      var srcSets = srcset.split(",");
+
+      for (var i = 0; i < srcSets.length; i++) {
+        // the URL comes before the width or pixel-density descriptor
+        var parts = srcSets[i].trim().split(" ");
+
+        parts[0] = BOOMR.utils.cleanupURL(parts[0]);
+
+        // rejoin the parts
+        srcSets[i] = parts.join(" ");
+      }
+
+      return srcSets.join(",");
     },
 
     /**
@@ -289,17 +313,28 @@
       // size
       impl.lcp.s = lcp.size ? lcp.size : 0;
 
+      // reset src as it may not be available from the event/element
+      impl.lcp.src = "";
+
       // prioritize getting the source URL directly from the event
       if (lcp.url) {
         impl.lcp.src = lcp.url;
       }
 
-      if (lcp.element) {
+      if (!lcp.element) {
+        // reset properties we'd get from the element directly
+        impl.lcp.el = "";
+        impl.lcp.id = "";
+        impl.lcp.e = "";
+        impl.lcp.srcset = "";
+        impl.lcp.sizes = "";
+      }
+      else {
         // tag name
         impl.lcp.el = lcp.element.tagName;
 
-        // src / href
-        if (!impl.lcp.src) {
+        // src / href if the url wasn't set directly
+        if (!lcp.url) {
           impl.lcp.src = (lcp.element.href || lcp.element.src) || "";
         }
 
@@ -327,8 +362,8 @@
 
       /* BEGIN_DEBUG */
       /**
-			 * History of timings
-			 */
+       * History of timings
+       */
       impl.timingHistory[lcp.entryType] = impl.timingHistory[lcp.entryType] || [];
       impl.timingHistory[lcp.entryType].push({
         time: impl.lcp.time,
@@ -388,7 +423,10 @@
       if (!impl.complete && BOOMR.visibilityState() === "hidden") {
         BOOMR.addVar("pt.hid", 1, true);
 
-        impl.complete = true;
+        // if prerendering, allow the done handlers to run once activated
+        if (!BOOMR.window.document.prerendering) {
+          impl.complete = true;
+        }
       }
 
       if (!impl.initialized) {
@@ -544,7 +582,7 @@
         return impl.lcp.e;
       },
       lcpSrcset: function() {
-        return impl.lcp.srcset;
+        return impl.cleanedSrcSet(impl.lcp.srcset);
       },
       lcpSizes: function() {
         return impl.lcp.sizes;

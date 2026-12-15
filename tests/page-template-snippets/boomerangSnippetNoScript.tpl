@@ -1,6 +1,6 @@
 /* eslint-disable no-script-url */
 (function() {
-  // Boomerang Loader Snippet version 15
+  // Boomerang Loader Snippet version 16
   if (window.BOOMR && (window.BOOMR.version || window.BOOMR.snippetExecuted)) {
     return;
   }
@@ -8,7 +8,7 @@
   window.BOOMR = window.BOOMR || {};
   window.BOOMR.snippetStart = new Date().getTime();
   window.BOOMR.snippetExecuted = true;
-  window.BOOMR.snippetVersion = 15;
+  window.BOOMR.snippetVersion = 16;
 
   // NOTE: Set Boomerang URL here
   window.BOOMR.url = "";
@@ -20,7 +20,7 @@
       // Whether or not Preload method has worked
       promoted = false,
       // How long to wait for Preload to work before falling back to iframe method
-      LOADER_TIMEOUT = 3000;
+      LOADER_TIMEOUT = window.BOOMR_loader_timeout || 3000;
 
   /* BEGIN_TEST_CODE */
   var prefix, suffix;
@@ -113,6 +113,9 @@
     // Ensure we're not loaded lazily
     iframe.loading = "eager";
 
+    // Add an ID to be clear
+    iframe.id = "boomr-if";
+
     // Hide the iframe
     iframeStyle = (iframe.frameElement || iframe).style;
     iframeStyle.width = 0;
@@ -120,8 +123,9 @@
     iframeStyle.border = 0;
     iframeStyle.display = "none";
 
-    // Append to the end of the current block
-    parentNode.appendChild(iframe);
+    // Append to the end of the current block, preferring the document body to avoid potential SEO
+    // issues with adding an IFRAME to the head.
+    (doc.body || parentNode).appendChild(iframe);
 
     // Try to get the iframe's document object
     try {
@@ -172,8 +176,8 @@
 
     // Set attributes to trigger a Preload
     link.href = window.BOOMR.url;
-    link.rel  = "preload";
-    link.as   = "script";
+    link.rel = "preload";
+    link.as = "script";
 
     // Add our script tag if successful, fallback to iframe if not
     link.addEventListener("load", promote);

@@ -251,7 +251,7 @@
     /**
      * beforebeacon: Soft Navigation data
      *
-     * @param {object} data Baecon data
+     * @param {object} data Beacon data
      */
     onSoftNavObserverBeforeBeacon: function(data) {
       // only apply to soft navs
@@ -297,7 +297,8 @@
      * Called to initialize the plugin via BOOMR.init()
      *
      * @param {object} [config] Configuration
-     * @param {boolean} [config.useSoftNavStart] Use the Soft Navigation Heuristics' Start Time for SPA Soft Navigations
+     * @param {boolean} [config.useSoftNavStart=false] Use the Soft Navigation Heuristics' Start
+     * Time for SPA Soft Navigations
      *
      * @memberof BOOMR.plugins.SPA
      */
@@ -574,6 +575,7 @@
       // for this SPA soft route
       if ((initiator === "spa" || routeChangeWaitFilterHardNavs) && routeChangeWaitFilter) {
         debugLog("Running route change wait filter");
+
         try {
           if (routeChangeWaitFilter.apply(null, arguments)) {
             debugLog("Route filter returned true; waiting for complete call");

@@ -67,7 +67,6 @@ BOOMR_test.fireMockPerformanceObserverEvent("event", [
   generateEvent(110, 110, 11)
 ]);
 
-window.performance = window.performance || {};
-window.performance.interactionCount = 500;
+BOOMR_test.fakePerformanceInteractionCount(500);
 </script>
 <%= footer %>

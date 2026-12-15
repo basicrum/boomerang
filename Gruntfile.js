@@ -484,7 +484,7 @@ function getConfig() {
       "doc-source-code": {
         files: [
           {
-            "./": "build/doc/boomerangjs/**/*.html"
+            "./": "build/doc/**/*.html"
           }
         ],
         options: {
@@ -1210,6 +1210,7 @@ function getConfig() {
           "tests/page-templates/**/*",
           "tests/unit/**/*",
           "tests/test-templates/**/*.js",
+          "snippets/*.js",
           "!tests/page-templates/12-react/support/*.jsx",
           "!*.#*",
           "!*~",
@@ -1362,6 +1363,7 @@ module.exports = function() {
       "concat:debug",
       "concat:debug-tests",
       "!build:apply-templates",
+      "string-replace:debug-tests",
       "uglify:debug-test-min",
       "uglify:inline-consent-plugin"
     ],

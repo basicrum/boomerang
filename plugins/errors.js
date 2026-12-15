@@ -440,7 +440,7 @@
  *   * `6`: `setTimeout` or `setInterval`
  * * `t`: Type (e.g. `SyntaxError` or `ReferenceError`)
  * * `c`: Code (for network errors)
- * * `m`: Error messag
+ * * `m`: Error message
  * * `x`: Extra data
  * * `d`: Timestamp (base 36)
  *
@@ -864,6 +864,11 @@
       return null;
     }
 
+    // clean the file name
+    if (error.fileName) {
+      error.fileName = BOOMR.utils.cleanupURL(error.fileName);
+    }
+
     // parse the stack
     if (error.stack) {
       if (error.stack.length > MAX_STACK_SIZE) {
@@ -952,6 +957,11 @@
                 }
               }
             }
+          }
+
+          // clean the file name
+          if (thisFrame.fileName) {
+            thisFrame.fileName = BOOMR.utils.cleanupURL(thisFrame.fileName);
           }
         }
 
@@ -1106,7 +1116,7 @@
 
       // defaults, if not specified
       via = via || BOOMR.plugins.Errors.VIA_APP;
-      source = source ||  BOOMR.plugins.Errors.SOURCE_APP;
+      source = source || BOOMR.plugins.Errors.SOURCE_APP;
 
       // if we weren't given a stack, try to create one
       if (!error.stack && !error.noStack) {
@@ -1217,7 +1227,7 @@
           impl.sendIntervalId = -1;
 
           // Don't send a beacon if we've already flushed the queue.  This
-          // might happen for pre-onload becaons if the onload beacon was
+          // might happen for pre-onload beacons if the onload beacon was
           // sent after queueing
           if (impl.q.length === 0) {
             return;
@@ -1398,7 +1408,7 @@
             // unique tuple of target object, event name (arg0), original function
             // and capture (arg2)
             // Since we wrap the origFn with a new anonymous function we can't rely on
-            // the browser's addEventListener to dedup multiple additions of the same
+            // the browser's addEventListener to dedupe multiple additions of the same
             // callback.
             if (!impl.trackFn(targetObj, args[0], callbackFn, args[2], wrappedFn)) {
               // if the callback is already tracked, we won't call addEventListener
@@ -1408,7 +1418,7 @@
             if (rEL) {
               // Remove the listener before adding it back in.
               // This takes care of the (pathological) case where code is relying on the native
-              // de-dupping that the browser provides and BOOMR instruments `addEventListener` between
+              // de-duping that the browser provides and BOOMR instruments `addEventListener` between
               // their redundant calls to `addEventListener`.
               // We detach with the native because there's no point in calling our wrapped version.
               rEL.apply(targetObj, arguments);
@@ -1949,7 +1959,7 @@
             }
           }
 
-          // copy propeties from top frame
+          // copy properties from top frame
           err.lineNumber = err.frames[0].lineNumber;
           err.columnNumber = err.frames[0].columnNumber;
           err.functionName = err.frames[0].functionName;
@@ -1997,29 +2007,29 @@
      * Initializes the plugin.
      *
      * @param {object} config Configuration
-     * @param {function} [config.Errors.onError] Callback to fire when
+     * @param {function} [config.Errors.onError=null] Callback to fire when
      * an error occurs
-     *
-     * @param {boolean} [config.Errors.monitorGlobal] Monitor `window.onerror`
-     * @param {boolean} [config.Errors.monitorNetwork] Monitor XHR errors
-     * @param {boolean} [config.Errors.monitorConsole] Monitor `console.error`
-     * @param {boolean} [config.Errors.monitorEvents] Monitor event callbacks
+     * @param {boolean} [config.Errors.monitorGlobal=true] Monitor `window.onerror`
+     * @param {boolean} [config.Errors.monitorNetwork=true] Monitor XHR errors
+     * @param {boolean} [config.Errors.monitorConsole=true] Monitor `console.error`
+     * @param {boolean} [config.Errors.monitorEvents=false] Monitor event callbacks
      * (from `addEventListener`). NOTE: Enabling this may cause compatibility issues with certain sites.
      * Verifications should be run before enabling in production.
-     * @param {boolean} [config.Errors.monitorTimeout] Monitor `setTimout`
+     * @param {boolean} [config.Errors.monitorTimeout=false] Monitor `setTimeout`
      * and `setInterval`. NOTE: Enabling this may cause compatibility issues with certain sites.
      * Verifications should be run before enabling in production.
-     * @param {boolean} [config.Errors.monitorRejections] Monitor unhandled
+     * @param {boolean} [config.Errors.monitorRejections=false] Monitor unhandled
      * promise rejections.
-     * @param {boolean} [config.Errors.monitorReporting] Monitor Reporting API
+     * @param {boolean} [config.Errors.monitorReporting=false] Monitor Reporting API
      * warnings.
-     * @param {boolean} [config.Errors.sendAfterOnload] Whether or not to
+     * @param {boolean} [config.Errors.sendAfterOnload=false] Whether or not to
      * send errors after the page load beacon.  If set to false, only errors
      * that happened up to the page load beacon will be captured.
-     * @param {number} [config.Errors.sendInterval] If `sendAfterOnload` is
+     * @param {number} [config.Errors.sendInterval=1000] If `sendAfterOnload` is
      * true, how often to send the latest batch of errors.
-     * @param {number} [config.Errors.sendIntervalDuringLoad] How often to send a beacon during onload if autorun=false
-     * @param {number} [config.Errors.maxErrors] Maximum number of errors
+     * @param {number} [config.Errors.sendIntervalDuringLoad=2500] How often to send a beacon during
+     * onload if autorun=false
+     * @param {number} [config.Errors.maxErrors=10] Maximum number of errors
      * to track per page.
      *
      * @returns {@link BOOMR.plugins.Errors} The Errors plugin for chaining
@@ -2260,7 +2270,7 @@
               }
             }
           }
-        }, {buffered: true});
+        }, { buffered: true });
 
         impl.reportingObserver.observe();
       }

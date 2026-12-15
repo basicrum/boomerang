@@ -64,6 +64,7 @@
 
     if (window.navigator && typeof window.navigator.sendBeacon === "function") {
       savedSendBeacon = window.navigator.sendBeacon;
+
       window.navigator.sendBeacon = function(url, data) {
         "[native code]";
         // ^ fool ourselves
@@ -442,11 +443,11 @@
 
   t.isQuerySelectorSupported = function() {
     return typeof window.document.querySelector === "function" ||
-        typeof window.document.querySelector === "object";  // old IE
+        typeof window.document.querySelector === "object"; // old IE
   };
 
   t.isNavigationTimingSupported = function() {
-    return typeof BOOMR.plugins.RT.navigationStart() !== "undefined";
+    return window && window.performance && window.performance.timing;
   };
 
   t.isCLSSupported = function() {
@@ -474,6 +475,18 @@
         typeof window.performance.getEntriesByType === "function" &&
         window.performance.getEntriesByType("navigation").length > 0 &&
         window.performance.getEntriesByType("navigation")[0].nextHopProtocol;
+  };
+
+  t.isNavigationTiming2WithResponseStatusSupported = function() {
+    // check for NavTiming1 first
+    if (!t.isNavigationTimingSupported()) {
+      return false;
+    }
+
+    return window.performance &&
+        typeof window.performance.getEntriesByType === "function" &&
+        window.performance.getEntriesByType("navigation").length > 0 &&
+        typeof window.performance.getEntriesByType("navigation")[0].responseStatus !== "undefined";
   };
 
   t.isChromeLoadTimesSupported = function() {
@@ -541,7 +554,7 @@
   t.isErrorObjInOnErrorSupported = function() {
     var ua = navigator.userAgent.toLowerCase();
 
-    return (ua.indexOf("phantomjs") === -1);  // this should be extended to include older IE and Safari
+    return (ua.indexOf("phantomjs") === -1); // this should be extended to include older IE and Safari
   };
 
   t.isLocalStorageSupported = function() {
@@ -707,7 +720,7 @@
     }
   };
 
-  t.setCookie = function(data) {
+  t.setCookie = function(data, cookieName) {
     var cookieValue = "";
 
     // add all components
@@ -722,7 +735,11 @@
     }
 
     // format for setting the cookie
-    var nameval = "RT" + "=\"" + cookieValue + "\"";
+    if (typeof cookieName === "undefined") {
+      cookieName = "RT";
+    }
+
+    var nameval = cookieName + "=\"" + cookieValue + "\"";
 
     // cookie components
     var c = [nameval, "path=/", "domain=" + document.domain];
@@ -1138,6 +1155,7 @@
         }
 
         copy[objName] = {};
+
         for (var subObjAttr in subObj) {
           copy[objName][subObjAttr] = subObj[subObjAttr];
         }
@@ -1148,15 +1166,59 @@
   };
 
   /**
-   * Fake ActivationStart offset
+   * Fake performance.interactionCount
    */
-  t.fakeActivationStartOffset = undefined;
+  t.fakePerformanceInteractionCount = function(count) {
+    try {
+      if (!"performance" in window) {
+        window.performance = window.performance || {};
+        window.performance.interactionCount = 500;
+      }
+      else {
+        Object.defineProperty(window.performance, "interactionCount", {
+          get: function() {
+            return count;
+          }
+        });
+      }
+    }
+    catch (e) {
+      console.log("Warning: window.performance.interactionCount could not be redefined");
+    }
+  };
 
   /**
    * Fake ActivationStart
    */
   t.fakeActivationStart = function(time) {
+    try {
+      if (Object.defineProperty) {
+        Object.defineProperty(document, "prerendering", {
+          get: function() {
+            return false;
+          }
+        });
+      }
+    }
+    catch (e) {
+      console.log("Warning: document.prerendering was already defined");
+    }
+
+    // fake the start time
+    t.fakeNavigationEntryProperty("activationStart", time);
     t.fakeActivationStartOffset = time;
+  };
+
+  /**
+   * Fake ActivationStart offset
+   */
+  t.fakeNavigationEntryPropertyOffsets = {};
+
+  /**
+   * Fake ActivationStart
+   */
+  t.fakeNavigationEntryProperty = function(propName, time) {
+    t.fakeNavigationEntryPropertyOffsets[propName] = time;
 
     if (BOOMR_test.isNavigationTiming2Supported()) {
       // Replace any queries for 'navigation' with our updated entry
@@ -1174,7 +1236,7 @@
             result[0] = BOOMR_test.getObjectCopy(result[0]);
 
             // add our activation time
-            result[0].activationStart = t.fakeActivationStartOffset;
+            result[0][propName] = t.fakeNavigationEntryPropertyOffsets[propName];
           }
 
           return result;
@@ -1765,6 +1827,7 @@
 
         xhr.open("GET", getURI("xhr-track", 1500));
         xhr.send(null);
+
         xhr.onreadystatechange = function() {
           if (xhr.readyState === 4 && xhr.status === 200) {
             var img1 = document.getElementById(imgs[1]);
@@ -1779,6 +1842,7 @@
 
         xhr2.open("GET", getURI("xhr-ignore", 3000));
         xhr2.send(null);
+
         xhr2.onreadystatechange = function() {
           if (xhr2.readyState === 4 && xhr2.status === 200) {
             var img2 = document.getElementById(imgs[2]);
@@ -1854,6 +1918,7 @@
     var img = document.createElement("IMG");
 
     img.src = "/delay?id=" + id + "&delay=" + delay + "&file=/assets/img.jpg?rnd=" + t.rnd36();
+
     img.onload = function() {
       // update timings
       img.timing.end = BOOMR.now();
@@ -1950,11 +2015,15 @@
 
   /**
    * Globals added by this specific test
+   *
+   * Example code:
+   *
+   * Array.prototype.push.apply(BOOMR_test.addedGlobals, ["myvar"]);
    */
   t.addedGlobals = [];
 
   /**
-   * Find globals that have leaked since startup, mins any exclusions.
+   * Find globals that have leaked since startup, minus any exclusions.
    *
    * @param {Object} global Global object
    * @param {string[]} ok List of Globals that are excluded
@@ -2013,6 +2082,7 @@
   // List of mocked PerformanceObserver listeners, keyed by their type
   //
   t.mockPO = {};
+  t.mockPOData = {};
 
   /**
    * Mock the PeformanceObserver object.
@@ -2027,20 +2097,34 @@
       return {
         entryTypes: undefined,
         observe: function(config) {
-          this.type = config.type;
+          this.entryTypes = config.entryTypes || [config.type];
 
-          t.mockPO[config.type] = t.mockPO[config.type] || [];
-          t.mockPO[config.type].push(callback);
+          this.entryTypes.forEach(function(type) {
+            t.mockPO[type] = t.mockPO[type] || [];
+            t.mockPO[type].push(callback);
+
+            if (t.mockPOData[type]) {
+              // if we have any queued up data for this type, fire it now
+              t.mockPOData[type].forEach(function(data) {
+                t.fireMockPerformanceObserverEvent(type, data);
+              });
+
+              // clear the queue
+              t.mockPOData[type] = [];
+            }
+          });
         },
         disconnect: function() {
-          // find and slice out callback
-          for (var i = 0; i < t.mockPO[this.type].length; i++) {
-            if (t.mockPO[this.type][i] === callback) {
-              t.mockPO[this.type].splice(i, 1);
+          this.entryTypes.forEach(function(type) {
+            // find and slice out callbacks
+            for (var i = 0; i < t.mockPO[type].length; i++) {
+              if (t.mockPO[type][i] === callback) {
+                t.mockPO[type].splice(i, 1);
 
-              return;
+                return;
+              }
             }
-          }
+          });
         }
       };
     };
@@ -2054,6 +2138,10 @@
    */
   t.fireMockPerformanceObserverEvent = function(type, data) {
     if (!t.mockPO[type]) {
+      // no listener yet, queue up this data for the first observer that listens for this type
+      t.mockPOData[type] = t.mockPOData[type] || [];
+      t.mockPOData[type].push(data);
+
       return;
     }
 

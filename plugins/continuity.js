@@ -544,7 +544,7 @@
   /**
    * Listener Options args with Passive and Capture set to true
    */
-  var listenerOpts = {passive: true, capture: true};
+  var listenerOpts = { passive: true, capture: true };
 
   // Performance object
   var p = BOOMR.getPerformance();
@@ -799,6 +799,7 @@
       }
 
       out[idx] = num;
+
       for (j = 1; j < repeat; j++) {
         idx++;
         out[idx] = num;
@@ -1299,29 +1300,29 @@
         var currRect = sources[i].currentRect;
 
         newSource.p = {
-          x: prevRect.x.toString(36),
-          y: prevRect.y.toString(36),
-          w: prevRect.width.toString(36),
-          h: prevRect.height.toString(36)
+          x: Math.floor(prevRect.x).toString(36),
+          y: Math.floor(prevRect.y).toString(36),
+          w: Math.floor(prevRect.width).toString(36),
+          h: Math.floor(prevRect.height).toString(36)
         };
 
         // only store changes from previous to currect rect as key 'd'
         newSource.d = {};
 
         if (currRect.x - prevRect.x !== 0) {
-          newSource.d.x = (currRect.x - prevRect.x).toString(36);
+          newSource.d.x = (Math.floor(currRect.x) - Math.floor(prevRect.x)).toString(36);
         }
 
         if (currRect.y - prevRect.y !== 0) {
-          newSource.d.y = (currRect.y - prevRect.y).toString(36);
+          newSource.d.y = (Math.floor(currRect.y) - Math.floor(prevRect.y)).toString(36);
         }
 
         if (currRect.width - prevRect.width !== 0) {
-          newSource.d.w = (currRect.width - prevRect.width).toString(36);
+          newSource.d.w = (Math.floor(currRect.width) - Math.floor(prevRect.width)).toString(36);
         }
 
         if (currRect.height - prevRect.height !== 0) {
-          newSource.d.h = (currRect.height - prevRect.height).toString(36);
+          newSource.d.h = (Math.floor(currRect.height) - Math.floor(prevRect.height)).toString(36);
         }
 
         // add newSource object to serSources list for this entry of compressedSources
@@ -1446,7 +1447,7 @@
     var perfObserver = new w.PerformanceObserver(onLayoutShiftObserver);
 
     try {
-      perfObserver.observe({type: "layout-shift", buffered: true});
+      perfObserver.observe({ type: "layout-shift", buffered: true });
     }
     catch (e) {
       // layout-shift not supported
@@ -3504,7 +3505,7 @@
      * happen before sending a beacon (without TTI).
      * @param {boolean} [config.Continuity.sendLog=true] Whether or not to
      * send the event log with each beacon.
-     * @param {boolean} [config.Continuity.logMaxEntries=100] How many log
+     * @param {number} [config.Continuity.logMaxEntries=100] How many log
      * entries to keep.
      * @param {boolean} [config.Continuity.sendTimeline=true] Whether or not to
      * send the timeline with each beacon.

@@ -149,7 +149,7 @@
           }
 
           // respond to the frame
-          event.source.postMessage(JSON.stringify({"msg": impl.messages.startACK}), event.origin);
+          event.source.postMessage(JSON.stringify({ "msg": impl.messages.startACK }), event.origin);
 
           // track that we're monitoring this frame
           impl.runningCount += 1;
@@ -159,7 +159,7 @@
           debugLog("Received done message from child IFrame");
 
           // respond to the frame
-          event.source.postMessage(JSON.stringify({"msg": impl.messages.doneACK}), event.origin);
+          event.source.postMessage(JSON.stringify({ "msg": impl.messages.doneACK }), event.origin);
 
           // book-keeping
           impl.runningCount -= 1;
@@ -262,12 +262,13 @@
      * Initializes the plugin.
      *
      * @param {object} config Configuration
-     * @param {boolean} [config.IFrameDelay.registerParent] Should be set to
+     * @param {boolean} [config.IFrameDelay.registerParent=false] Should be set to
      * `true` for child IFRAMEs.  If `true`, the parent frame will wait on
      * this child IFRAME.
-     * @param {number} [config.IFrameDelay.monitoredCount] Should be set by
-     * the parent frame to indiciate the number of child IFRAMEs it expects
+     * @param {number} [config.IFrameDelay.monitoredCount=0] Should be set by
+     * the parent frame to indicate the number of child IFRAMEs it expects
      * to wait on.
+     *
      * @returns {@link BOOMR.plugins.IFrameDelay} The IFrameDelay plugin for chaining
      * @memberof BOOMR.plugins.IFrameDelay
      */
@@ -294,7 +295,7 @@
 
           function postStart() {
             debugLog("Trying to notify parent window of load start");
-            w.parent.postMessage(JSON.stringify({"msg": impl.messages.start, "pid": BOOMR.pageId}), "*");
+            w.parent.postMessage(JSON.stringify({ "msg": impl.messages.start, "pid": BOOMR.pageId }), "*");
           }
 
           postStart();

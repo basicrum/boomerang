@@ -1,6 +1,6 @@
 {
   "name": "boomerangjs",
-  "version": "1.815.0",
+  "version": "1.815.1",
   "releaseVersion": "1",
   "description": "boomerang always comes back, except when it hits something",
   "main": "boomerang.js",
@@ -82,7 +82,8 @@
     "react-dom": "^0.14.10",
     "react-router": "^1.0.0-rc3",
     "sanitize-html": "^2.3.2",
-    "strip-json-comments": "^3.1.1"
+    "strip-json-comments": "^3.1.1",
+    "webdriver-manager": "^12.1.9"
   },
   "overrides": {
     "grunt-filesize": {
@@ -90,14 +91,15 @@
     }
   },
   "scripts": {
-    "test": "grunt test",
-    "postinstall": "npm run bower-install && npm run webdriver-manager-update",
-    "build": "grunt clean build",
-    "lint": "grunt lint",
-    "unit-test": "grunt test:unit",
-    "e2e-test": "grunt test:e2e --webdriver-versions=\"--versions.chrome $(google-chrome --product-version)\"",
+    "test": "./node_modules/.bin/grunt test",
+    "postinstall-dev": "npm run bower-install && npm run webdriver-manager-update",
+    "build": "./node_modules/.bin/grunt clean build",
+    "lint": "./node_modules/.bin/grunt lint",
+    "doc": "node_modules/.bin/grunt doc",
+    "unit-test": "./node_modules/.bin/grunt test:unit",
+    "e2e-test": "./node_modules/.bin/grunt test:e2e --webdriver-versions=\"--versions.chrome 145\"",
     "bower-install": "./node_modules/.bin/bower install",
-    "webdriver-manager-update": "./node_modules/.bin/webdriver-manager update --versions.chrome=$(google-chrome --product-version)"
+    "webdriver-manager-update": "./node_modules/.bin/webdriver-manager update --versions.chrome=145"
   },
   "repository": {
     "type": "git",

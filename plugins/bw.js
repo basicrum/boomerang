@@ -37,7 +37,7 @@
  * you will only receive bandwidth results if they were cached in a cookie by a
  * previous test run.
  *
- * ## IPv4 optimisations
+ * ## IPv4 optimizations
  *
  * While visitor's IP address information isn't available to JavaScript, if your server
  * can communicate the IP address to JavaScript (e.g. via HTML injection), Boomerang
@@ -56,7 +56,7 @@
  * The bandwidth results are stored within a cookie.  This helps ensure the bandwidth
  * test isn't repeated for the same user repeatedly (slowing down their experience).
  *
- * You can customise the name of the cookie where the bandwidth will be stored via
+ * You can customize the name of the cookie where the bandwidth will be stored via
  * the {@link BOOMR.plugins.BW.init BW.cookie} option.
  *
  * By default this is set to `BA`.
@@ -84,12 +84,12 @@
  *
  * Finally, there may be cases when you want to completely disable the bandwidth test --
  * perhaps you know that your user is on a slow network, or pays by the byte (the
- * andwidth test uses a lot of bandwidth), or is on a mobile device that cannot
+ * bandwidth test uses a lot of bandwidth), or is on a mobile device that cannot
  * handle the load.
  *
  * In such cases you have two options:
  *
- * * Delete the bandwdith plugin (`delete BOOMR.plugins.BW`)
+ * * Delete the bandwidth plugin (`delete BOOMR.plugins.BW`)
  * * Set the {@link BOOMR.plugins.BW.init BW.enabled} parameter to `false`
  *
  * ## Methodology
@@ -104,7 +104,7 @@
  *     make a HTTP request from the browser to our server.
  *   * Once done, we calculate the arithmetic mean, standard deviation and standard
  *     error at 95% confidence for the 9 download times that we have.  This is
- *     the latency number (`lat`) and confidence intervl (`lat_err`) that we
+ *     the latency number (`lat`) and confidence interval (`lat_err`) that we
  *     beacon back to our server.
  * * Next, download images of increasing size until one of the times out
  *   * We choose image sizes so that we can narrow down on a bandwidth range as
@@ -155,8 +155,8 @@
   // The images were generated with ImageMagic, using random uncompressed data.
   // As input data (image-3.bin) I used the original images that were encrypted using AES256.
   // The IM command used was : convert -size 618x618 -depth 8 gray:image-3.bin image-3.png
-  // Vary the image dimensions to change the filesize. The image dimensions are more or less
-  // the square of the desired filesize.
+  // Vary the image dimensions to change the file size. The image dimensions are more or less
+  // the square of the desired file size.
   images = [
     { name: "image-0.png", size: 11773, timeout: 1400 },
     { name: "image-1.png", size: 40836, timeout: 1200 },
@@ -307,6 +307,7 @@
         // 3 images that succeeded that way we don't consider small images that
         // downloaded fast without really saturating the network
         nimgs = 0;
+
         for (j = r.length - 1; j >= 0 && nimgs < 3; j--) {
           // if we hit an undefined image time, we skipped everything before this
           if (!r[j]) {
@@ -356,6 +357,7 @@
       // Now get the mean & median.
       // Also get corrected values that eliminate latency
       n = Math.max(bandwidths.length, bandwidths_corrected.length);
+
       for (i = 0; i < n; i++) {
         if (i < bandwidths.length) {
           sum += bandwidths[i];
@@ -482,14 +484,14 @@
         return;
       }
 
-      if (this.results[this.nruns - run].r[i])  {
+      if (this.results[this.nruns - run].r[i]) {
         // already called on this image
         return;
       }
 
       // if timeout, then we set the next image to the end of loop marker
       if (success === null) {
-        this.results[this.nruns - run].r[i + 1] = {t: null, state: null, run: run};
+        this.results[this.nruns - run].r[i + 1] = { t: null, state: null, run: run };
 
         return;
       }
@@ -581,7 +583,7 @@
           this.load_img("l", this.latency_runs--, this.lat_loaded);
         }
         else {
-          this.results.push({r: []});
+          this.results.push({ r: [] });
           this.load_img(images.start, this.runs_left--, this.img_loaded);
         }
       }
@@ -635,7 +637,7 @@
      * Initializes the plugin.
      *
      * @param {object} config Configuration
-     * @param {string} [config.BW.base_url] By default, this is set to the empty string,
+     * @param {string} [config.BW.base_url=""] By default, this is set to the empty string,
      * which has the effect of disabling the bandwidth plugin. Set the
      * `base_url` parameter to the HTTP path of the directory that contains
      * the bandwidth images to enable this test.
@@ -646,11 +648,11 @@
      * in and not to the javascript file.
      *
      * The trailing / is required.
-     * @param {boolean} [config.BW.cookie] The name of the cookie in which to store
+     * @param {string} [config.BW.cookie="BA"] The name of the cookie in which to store
      * the measured bandwidth and latency of the user's network connection.
      *
      * The default name is `BA`.
-     * @param {boolean} [config.BW.cookie_exp] The lifetime in seconds of the bandwidth cookie.
+     * @param {number} [config.BW.cookie_exp=604800] The lifetime (in seconds) of the bandwidth cookie.
      *
      * The default is set to 7 days. This specifies how long it will be before
      * we run the bandwidth test again for a user, assuming their IP address
@@ -663,9 +665,7 @@
      * Note that if you're doing some kind of real-time streaming, then
      * chances are that this bandwidth test isn't right for you, so
      * setting this cookie to a shorter value isn't the right solution.
-     * @param {number} [config.BW.timeout] The timeout in seconds for the entire bandwidth test.
-     *
-     * The default is set to 15 seconds.
+     * @param {number} [config.BW.timeout=15000] The timeout (in milliseconds )for the entire bandwidth test.
      *
      * The bandwidth test can run for a long time, and sometimes, due to
      * network errors, it might never complete. The timeout forces the test
@@ -677,30 +677,28 @@
      * Increasing the timeout can get you more data and increase the accuracy
      * of the test, but at the same time increases the risk of the test not
      * completing before the user leaves the page.
-     * @param {number} [config.BW.nruns] The number of times the bandwidth test should run.
-     *
-     * The default is set to 5.
+     * @param {number} [config.BW.nruns=5] The number of times the bandwidth test should run.
      *
      * The first test is always a pilot to figure out the best way to proceed
      * with the remaining tests. Increasing this number will increase the
      * tests accuracy, but at the same time increases the risk that the test will timeout.
      *
      * It should take about 2-4 seconds per run, so consider this value along with the timeout value above.
-     * @param {boolean} [config.BW.test_https] By default, boomerang will skip the bandwidth
+     * @param {boolean} [config.BW.test_https=true] By default, boomerang will test bandwidth
      * test over an HTTPS connection.
      *
      * Establishing an SSL connection takes time, which could skew the
      * bandwidth results. If all your traffic is sent over SSL, then running
      * the test over SSL probably gets you what you want.
      *
-     * If you set `test_https` to `true`, boomerang will run the test instead of skipping.
-     * @param {boolean} [config.BW.block_beacon] By default, the bandwidth plugin
+     * If you set `test_https` to `false`, boomerang will not test on HTTPS.
+     * @param {boolean} [config.BW.block_beacon=false] By default, the bandwidth plugin
      * will not block boomerang from sending a beacon, so the results will
      * not be included in the broadcast with default settings.
      *
      * If you set `block_beacon` to true, boomerang will wait for the
      * results of the test before sending the beacon.
-     * @param {string} [config.BW.user_ip] The user's IP address, for detecting
+     * @param {string} [config.BW.user_ip=""] The user's IP address, for detecting
      * if networks change.
      *
      * @returns {@link BOOMR.plugins.BW} The BW plugin for chaining
@@ -734,6 +732,7 @@
 
       if (!impl.setVarsFromCookie()) {
         BOOMR.subscribe("page_ready", this.run, null, this);
+        BOOMR.subscribe("xhr_load", this.run, null, this);
       }
 
       impl.initialized = true;
@@ -750,17 +749,15 @@
      * @memberof BOOMR.plugins.BW
      */
     run: function() {
-      var a;
-
       if (impl.running || impl.complete) {
         return this;
       }
 
       // Turn image url into an absolute url if it isn't already
-      a = BOOMR.window.document.createElement("a");
-      a.href = impl.base_url;
+      BOOMR.anchorElement.href = impl.base_url;
+      impl.base_url = BOOMR.anchorElement.href;
 
-      if (!impl.test_https && a.protocol === "https:") {
+      if (!impl.test_https && BOOMR.anchorElement.protocol === "https:") {
         // we don't run the test for https because SSL stuff will mess up b/w
         // calculations we could run the test itself over HTTP, but then IE
         // will complain about insecure resources, so the best is to just bail
@@ -775,7 +772,6 @@
         return this;
       }
 
-      impl.base_url = a.href;
       impl.running = true;
 
       setTimeout(this.abort, impl.timeout);

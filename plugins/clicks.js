@@ -77,14 +77,14 @@
     },
     sendData: function(data) {
       var keys = Object.keys(data);
-      var urlenc = "";
+      var urlEnc = "";
 
       for (var i in keys) {
-        urlenc += keys[i] + "=" + data[keys[i]] + "&";
+        urlEnc += keys[i] + "=" + data[keys[i]] + "&";
       }
 
-      BOOMR.info("Url-encoded string: " + urlenc);
-      var url = impl.click_url + "?" + urlenc;
+      BOOMR.info("Url-encoded string: " + urlEnc);
+      var url = impl.click_url + "?" + urlEnc;
       var img = new Image();
 
       img.src = url;
@@ -135,7 +135,7 @@
         viewPortHeight = document.getElementsByTagName("body")[0].clientHeight;
       }
 
-      return {width: viewPortWidth, height: viewPortHeight};
+      return { width: viewPortWidth, height: viewPortHeight };
     }
   };
 
@@ -144,8 +144,8 @@
      * Initializes the plugin.
      *
      * @param {object} config Configuration
-     * @param {string} config.Clicks.click_url The URL the click events will be beaconed to.
-     * @param {boolean} [config.Clicks.onbeforeunload] A boolean value for when to send click events.
+     * @param {string} [config.Clicks.click_url=""] The URL the click events will be beaconed to.
+     * @param {boolean} [config.Clicks.onbeforeunload=false] A boolean value for when to send click events.
      *   If this is `true`, clicks will be sent when the page is unloaded.
      *   Otherwise, click events are sent immediately as they occur.
      *
@@ -163,7 +163,7 @@
 
       BOOMR.utils.pluginConfig(impl, config, "Clicks", properties);
 
-      // Other initialisation code here
+      // Other initialization code here
       w.addEventListener("click", impl.handleEvent, true);
       w.addEventListener("beforeunload", impl.unload, true);
 

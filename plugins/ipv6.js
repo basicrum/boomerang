@@ -5,7 +5,7 @@
  * - Check if the client can connect to an IPv6 address
  * - Check if the client can resolve DNS that points to an IPv6 address
  * - Check latency of connecting to an IPv6 address
- * - Check avg latency of doing DNS lookup to an IPv6 address (not worstcase)
+ * - Check avg latency of doing DNS lookup to an IPv6 address (not worst-case)
  *
  * You'll need a server that has an IPv6 address, and a DNS name to point to it.
  * Additionally, this server needs to be configured to serve content requested
@@ -41,10 +41,10 @@
   /*
    * Algorithm:
    *
-   * 1. Try to load a sizeless image from an IPv6 host
+   * 1. Try to load a size-less image from an IPv6 host
    *   - onerror, flag no IPv6 connect support and end
    *   - onload, measure load time
-   * 2. Try to load a sizeless image from a hostname that resolves to an IPv6 address
+   * 2. Try to load a size-less image from a hostname that resolves to an IPv6 address
    *   - onerror, flag no IPv6 DNS resolver and end
    *   - onload, measure load time
    */
@@ -163,20 +163,18 @@
      * Initializes the plugin.
      *
      * @param {object} config Configuration
-     * @param {string} config.IPv6.ipv6_url An image URL referenced by its IPv6 address,
+     * @param {string} [config.IPv6.ipv6_url=""] An image URL referenced by its IPv6 address,
      * eg, http://fe80::1/image-i.png.
      *
      * If not specified, the test will abort.
-     * @param {string} [config.IPv6.host_url] An image URL on an IPv6 only host referenced
+     * @param {string} [config.IPv6.host_url=""] An image URL on an IPv6 only host referenced
      * by its DNS hostname.
      *
      * The hostname should not resolve to an IPv4 address.
      *
      * If not specified, the host test will be skipped.
-     * @param {string} [config.IPv6.timeout] The time, in milliseconds, that boomerang should
+     * @param {string} [config.IPv6.timeout=1200] The time, in milliseconds, that boomerang should
      * wait for a network response before giving up and assuming that the request failed.
-     *
-     * The default is 1200ms.
      *
      * @returns {@link BOOMR.plugins.IPv6} The IPv6 plugin for chaining
      * @memberof BOOMR.plugins.IPv6
