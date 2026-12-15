@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci --no-audit --prefer-offline
-      - run: npm run postinstall-dev
+      - run: npm run bower-install
       - run: echo "127.0.0.1 boomerang-test.local" | sudo tee -a /etc/hosts
       - run: echo "127.0.0.1 boomerang-test2.local" | sudo tee -a /etc/hosts
       - run: npm run unit-test
@@ -73,9 +73,6 @@ jobs:
       - name: Get Chrome Version
         run: |
           ${{ steps.setup-chrome.outputs.chrome-path }} --version
-      - name: Update PATH
-        run: |
-          sudo ln -sf ${{ steps.setup-chrome.outputs.chrome-path }} /usr/bin/google-chrome
 
       #
       # Setup java
@@ -102,6 +99,8 @@ jobs:
       - run: echo "127.0.0.1 boomerang-test.local" | sudo tee -a /etc/hosts
       - run: echo "127.0.0.1 boomerang-test2.local" | sudo tee -a /etc/hosts
       - run: npm run e2e-test
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
   e2e-test-2:
     runs-on: ubuntu-latest
@@ -133,9 +132,6 @@ jobs:
       - name: Get Chrome Version
         run: |
           ${{ steps.setup-chrome.outputs.chrome-path }} --version
-      - name: Update PATH
-        run: |
-          sudo ln -sf ${{ steps.setup-chrome.outputs.chrome-path }} /usr/bin/google-chrome
 
       #
       # Setup java
@@ -162,6 +158,8 @@ jobs:
       - run: echo "127.0.0.1 boomerang-test.local" | sudo tee -a /etc/hosts
       - run: echo "127.0.0.1 boomerang-test2.local" | sudo tee -a /etc/hosts
       - run: npm run e2e-test
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
   e2e-test-3:
     runs-on: ubuntu-latest
@@ -193,9 +191,6 @@ jobs:
       - name: Get Chrome Version
         run: |
           ${{ steps.setup-chrome.outputs.chrome-path }} --version
-      - name: Update PATH
-        run: |
-          sudo ln -sf ${{ steps.setup-chrome.outputs.chrome-path }} /usr/bin/google-chrome
 
       #
       # Setup java
@@ -222,6 +217,8 @@ jobs:
       - run: echo "127.0.0.1 boomerang-test.local" | sudo tee -a /etc/hosts
       - run: echo "127.0.0.1 boomerang-test2.local" | sudo tee -a /etc/hosts
       - run: npm run e2e-test
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
   e2e-test-4:
     runs-on: ubuntu-latest
@@ -253,9 +250,6 @@ jobs:
       - name: Get Chrome Version
         run: |
           ${{ steps.setup-chrome.outputs.chrome-path }} --version
-      - name: Update PATH
-        run: |
-          sudo ln -sf ${{ steps.setup-chrome.outputs.chrome-path }} /usr/bin/google-chrome
 
       #
       # Setup java
@@ -282,6 +276,8 @@ jobs:
       - run: echo "127.0.0.1 boomerang-test.local" | sudo tee -a /etc/hosts
       - run: echo "127.0.0.1 boomerang-test2.local" | sudo tee -a /etc/hosts
       - run: npm run e2e-test
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
   e2e-test-5:
     runs-on: ubuntu-latest
@@ -313,9 +309,6 @@ jobs:
       - name: Get Chrome Version
         run: |
           ${{ steps.setup-chrome.outputs.chrome-path }} --version
-      - name: Update PATH
-        run: |
-          sudo ln -sf ${{ steps.setup-chrome.outputs.chrome-path }} /usr/bin/google-chrome
 
       #
       # Setup java
@@ -342,3 +335,5 @@ jobs:
       - run: echo "127.0.0.1 boomerang-test.local" | sudo tee -a /etc/hosts
       - run: echo "127.0.0.1 boomerang-test2.local" | sudo tee -a /etc/hosts
       - run: npm run e2e-test
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}

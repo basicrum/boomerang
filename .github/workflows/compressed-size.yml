@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v2
       - uses: preactjs/compressed-size-action@v2
+        env:
+          # The base branch installs WebDriver in postinstall. Only the build is needed here.
+          npm_config_ignore_scripts: "true"
         with:
           repo-token: '${{ secrets.GITHUB_TOKEN }}'
           pattern: '{build/boomerang-1.0.0.min.js,build/plugins/*.js}'

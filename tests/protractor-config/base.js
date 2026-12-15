@@ -1,5 +1,5 @@
-/*eslint-env node*/
-/*global jasmine*/
+/* eslint-env node */
+/* global jasmine */
 
 var config = {
   capabilities: {},
@@ -19,10 +19,9 @@ var config = {
       filePrefix: "e2e" + (process.env.BUILD_FLAVOR ? ("-" + process.env.BUILD_FLAVOR) : "")
     }));
   },
-  jasmineNodeOpts: {defaultTimeoutInterval: 45000}
+  jasmineNodeOpts: { defaultTimeoutInterval: 45000 }
 };
 
-console.log(JSON.stringify(process.env));
 // webdriver capabilities https://github.com/SeleniumHQ/selenium/wiki/DesiredCapabilities
 var capabilities = process.env.CAPABILITIES;
 

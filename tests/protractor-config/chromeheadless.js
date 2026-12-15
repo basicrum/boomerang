@@ -1,4 +1,4 @@
-/*eslint-env node*/
+/* eslint-env node */
 
 base = require("./base.js");
 var config = base.config;
@@ -8,9 +8,14 @@ var config = base.config;
 var capabilities = {
   browserName: "chrome",
   chromeOptions: {
-    args: [ "--headless", "--disable-gpu", "--window-size=1024,768", "--no-sandbox" ]
+    args: ["--headless", "--disable-gpu", "--window-size=1024,768", "--no-sandbox"]
   }
 };
+
+// Use the browser installed alongside ChromeDriver when the runner has multiple versions.
+if (process.env.CHROME_BIN) {
+  capabilities.chromeOptions.binary = process.env.CHROME_BIN;
+}
 
 // capabilities in this file will take precedence
 config.capabilities = Object.assign({}, config.capabilities || {}, capabilities);
