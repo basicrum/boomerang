@@ -87,21 +87,17 @@ BOOMR.init({
 Loading boomerang asynchronously ensures that even if `boomerang.js` is
 unavailable (or loads slowly), your host page will not be affected.
 
-### 1. Add a plugin to init your code
-
-Create a plugin (or use the sample `zzz-last-plugin.js`) with a call
-to `BOOMR.init`:
+### 1. Configure the Basicrum bundle before loading it
 
 ```javascript
-BOOMR.init({
-  config: parameters,
-  ...
-});
-BOOMR.t_end = new Date().getTime();
+window.basicRumBoomerangConfig = {
+  beacon_url: "https://yoursite.com/beacon/"
+};
 ```
 
-You could also include any other code you need.  For example, you could include
-a timer to measure when boomerang has finished loading (as above).
+Every Basicrum bundle ends with `plugins/basic-rum-init-config.js`. It calls
+`BOOMR.init()` with the configuration after all plugins register. Leave the
+configuration unset to initialize Boomerang manually.
 
 ### 2. Build boomerang
 

@@ -193,14 +193,21 @@ function getConfig() {
     pluginFiles = plugins.plugins;
   }
 
-  src.push(pluginFiles);
+  // Older plugins.user.json files may already list the initializer. Reserve
+  // it for the end of every bundle, after all plugins have registered.
+  var pluginEnd = path.join(pluginsDir, "zzz-last-plugin.js");
+  var basicRumInit = path.join(pluginsDir, "basic-rum-init-config.js");
+
+  pluginFiles = grunt.file.expand({ nonull: true }, pluginFiles).filter(function(file) {
+    var filePath = path.resolve(file);
+
+    return filePath !== pluginEnd && filePath !== basicRumInit;
+  });
+  src.push(pluginFiles, pluginEnd, basicRumInit);
 
   // Only AutoXHR and Errors need the native override and resource timing helpers.
   var needsXhrUtils = pluginFiles.indexOf("plugins/auto-xhr.js") !== -1 ||
     pluginFiles.indexOf("plugins/errors.js") !== -1;
-
-  // always the last plugin
-  src.push(path.join(pluginsDir, "zzz-last-plugin.js"));
 
   // calculate version string
   var upstreamVersion = releaseVersion + "." + buildRevision;
