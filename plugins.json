@@ -124,8 +124,7 @@
                 "plugins/compression.js",
                 "plugins/mq.js",
                 "plugins/eventtiming.js",
-                "plugins/bfcache.js",
-                "plugins/basic-rum-init-config.js"
+                "plugins/bfcache.js"
             ]
         },
         "cutting-edge-errors": {
@@ -163,8 +162,7 @@
                 "plugins/compression.js",
                 "plugins/mq.js",
                 "plugins/eventtiming.js",
-                "plugins/bfcache.js",
-                "plugins/basic-rum-init-config.js"
+                "plugins/bfcache.js"
             ]
         }
     }

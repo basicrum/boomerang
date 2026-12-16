@@ -111,20 +111,19 @@ BOOMR.init({
 Loading boomerang asynchronously ensures that even if `boomerang.js` is
 unavailable (or loads slowly), your host page will not be affected.
 
-### 1. Add a plugin to init your code
-
-Create a plugin (or use the sample `zzz-last-plugin.js`) with a call to `BOOMR.init`:
+### 1. Configure the Basicrum bundle before loading it
 
 ```javascript
-BOOMR.init({
-  config: parameters,
-  ...
-});
-BOOMR.t_end = new Date().getTime();
+window.basicRumBoomerangConfig = {
+  beacon_url: "https://yoursite.com/beacon/"
+};
 ```
 
-You could also include any other code you need.  For example, you could include
-a timer to measure when boomerang has finished loading (as above).
+Grunt appends `plugins/basic-rum-init-config.js` once at the end of every
+bundle, including the default build, named flavors and `plugins.user.json`
+builds. All selected plugins register first, then `zzz-last-plugin.js` records
+`BOOMR.t_end`. The initializer calls `BOOMR.init()` if the configuration is
+present. Leave the configuration unset to initialize Boomerang manually.
 
 ### 2. Build boomerang
 
@@ -215,10 +214,9 @@ grunt build --build-flavor=cutting-edge-spa --build-number=850
 ```
 
 With revision `1`, this produces `boomerang-1.850.80.cutting-edge-spa.basicrum.1.min.js`
-and reports `1.850.80+basicrum.1`. Both flavors read `window.basicRumBoomerangConfig`
-and call `BOOMR.init()` when the configuration is present. For History API tracking,
+and reports `1.850.80+basicrum.1`. For History API tracking,
 set `autorun: false`, `instrument_xhr: true` and `History: { enabled: true }`
-in that configuration before loading the SPA bundle.
+in `window.basicRumBoomerangConfig` before loading the SPA bundle.
 
 Numbered builds include the revision in the filename by default.
 `--build-suffix` overrides only the filename suffix.
