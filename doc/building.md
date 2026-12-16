@@ -207,6 +207,19 @@ With revision `1`, this produces `boomerang-1.850.60.cutting-edge.basicrum.1.min
 `BOOMR.version`, `BOOMR.getVersion()` and the decoded beacon field `v` all
 report `1.850.60+basicrum.1`. Use the same version for the Git tag.
 
+For sites with client-side navigation, build the `cutting-edge-spa` flavor.
+It keeps Continuity and adds AutoXHR, SPA and History.
+
+```bash
+grunt build --build-flavor=cutting-edge-spa --build-number=850
+```
+
+With revision `1`, this produces `boomerang-1.850.80.cutting-edge-spa.basicrum.1.min.js`
+and reports `1.850.80+basicrum.1`. Both flavors read `window.basicRumBoomerangConfig`
+and call `BOOMR.init()` when the configuration is present. For History API tracking,
+set `autorun: false`, `instrument_xhr: true` and `History: { enabled: true }`
+in that configuration before loading the SPA bundle.
+
 Numbered builds include the revision in the filename by default.
 `--build-suffix` overrides only the filename suffix.
 
