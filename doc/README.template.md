@@ -90,7 +90,7 @@ unavailable (or loads slowly), your host page will not be affected.
 ### 1. Configure the Basicrum bundle before loading it
 
 ```javascript
-window.basicRumBoomerangConfig = {
+window.basicrumBoomerangConfig = {
   beacon_url: "https://yoursite.com/beacon/"
 };
 ```

@@ -97,7 +97,7 @@
     "build": "./node_modules/.bin/grunt clean build",
     "lint": "./node_modules/.bin/grunt lint",
     "doc": "node_modules/.bin/grunt doc",
-    "unit-test": "./node_modules/.bin/grunt test:unit",
+    "unit-test": "node tests/basicrum-init-config.js && ./node_modules/.bin/grunt test:unit",
     "e2e-test": "./node_modules/.bin/grunt test:e2e --webdriver-versions=\"--versions.chrome 145\"",
     "bower-install": "./node_modules/.bin/bower install",
     "webdriver-manager-update": "./node_modules/.bin/webdriver-manager update --versions.chrome=145"
