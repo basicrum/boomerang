@@ -114,7 +114,7 @@ unavailable (or loads slowly), your host page will not be affected.
 ### 1. Configure the Basicrum bundle before loading it
 
 ```javascript
-window.basicRumBoomerangConfig = {
+window.basicrumBoomerangConfig = {
   beacon_url: "https://yoursite.com/beacon/"
 };
 ```
@@ -216,7 +216,7 @@ grunt build --build-flavor=cutting-edge-spa --build-number=850
 With revision `1`, this produces `boomerang-1.850.80.cutting-edge-spa.basicrum.1.min.js`
 and reports `1.850.80+basicrum.1`. For History API tracking,
 set `autorun: false`, `instrument_xhr: true` and `History: { enabled: true }`
-in `window.basicRumBoomerangConfig` before loading the SPA bundle.
+in `window.basicrumBoomerangConfig` before loading the SPA bundle.
 
 Numbered builds include the revision in the filename by default.
 `--build-suffix` overrides only the filename suffix.

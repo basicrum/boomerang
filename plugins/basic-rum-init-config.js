@@ -2,4 +2,4 @@
   if (config) {
     BOOMR.init(config);
   }
-})(BOOMR.window.basicRumBoomerangConfig);
+})(BOOMR.window.basicrumBoomerangConfig);
