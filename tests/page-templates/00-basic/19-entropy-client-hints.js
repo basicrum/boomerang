@@ -1,12 +1,8 @@
 /* eslint-env mocha */
-/* global BOOMR_test,assert */
-
-// globals from this test
-Array.prototype.push.apply(BOOMR_test.addedGlobals, ["localUA"]);
+/* global assert */
 
 describe("e2e/00-basic/19-entropy-client-hints", function() {
   var tf = BOOMR.plugins.TestFramework;
-  var t = BOOMR_test;
 
   it("Should have sent a beacon", function() {
     // ensure we fired a beacon ('beacon')

@@ -99,6 +99,13 @@ Every Basicrum bundle ends with `plugins/basic-rum-init-config.js`. It calls
 `BOOMR.init()` with the configuration after all plugins register. Leave the
 configuration unset to initialize Boomerang manually.
 
+By default, Boomerang requests high-entropy User-Agent Client Hints when the
+browser supports them. Once the browser responds, beacons can include the
+CPU architecture (`ua.arch`), device model (`ua.model`), and platform version
+(`ua.pltv`). To opt out, set `request_client_hints: false` in
+`window.basicrumBoomerangConfig` before loading the bundle or in your first
+call to `BOOMR.init()`.
+
 ### 2. Build boomerang
 
 The [build process](#documentation) bundles `boomerang.js` and all of the plugins
