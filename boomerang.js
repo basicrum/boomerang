@@ -3333,6 +3333,8 @@ BOOMR_check_doc_domain();
         typeof w.navigator.userAgentData.getHighEntropyValues === "function") {
         w.navigator.userAgentData.getHighEntropyValues(["architecture", "model", "platformVersion"]).then(function(ua) {
           impl.userAgentData = ua;
+        }, function() {
+          // High-entropy hints are optional. Ignore rejections so they don't surface as page errors.
         });
       }
 

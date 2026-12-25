@@ -1,0 +1,14 @@
+<%= header %>
+<script src="support/client-hints.js" type="text/javascript"></script>
+<%= boomerangScript %>
+<script src="22-entropy-client-hints-rejected.js" type="text/javascript"></script>
+<script>
+if (window.Promise) {
+  navigator.userAgentData.rejection = new Error("Client Hints unavailable");
+}
+
+BOOMR_test.init({
+  testAfterOnBeacon: true
+});
+</script>
+<%= footer %>
