@@ -47,9 +47,9 @@
  * * `rt.ss`: Session start timestamp
  * * `rt.sl`: Session length (number of pages), can be increased by XHR beacons as well
  * * `ua.plt`: `navigator.platform` or if available `navigator.userAgentData.platform`
- * * `ua.arch`: navigator userAgentData architecture, if client hints requested
- * * `ua.model`: navigator userAgentData model, if client hints requested
- * * `ua.pltv`: navigator userAgentData platform version, if client hints requested
+ * * `ua.arch`: CPU architecture, if available from User-Agent Client Hints
+ * * `ua.model`: Device model, if available from User-Agent Client Hints
+ * * `ua.pltv`: Platform version, if available from User-Agent Client Hints
  * * `ua.vnd`: `navigator.vendor`
  */
 
@@ -570,8 +570,8 @@ BOOMR_check_doc_domain();
     // Navigator User Agent data object holding Architecture, Model and Platform information from Client Hints API
     userAgentData: undefined,
 
-    // Client Hints use for Architecture, Model and Platform detail is disabled by default
-    request_client_hints: false,
+    // Request high-entropy User-Agent Client Hints unless disabled at initialization.
+    request_client_hints: true,
 
     // Disables all Unload handlers and Unload beacons
     no_unload: false,
@@ -3166,8 +3166,8 @@ BOOMR_check_doc_domain();
      * @param {string} [config.same_site_cookie="Lax"] Used for creating cookies with `SameSite` with one
      *   of the following values: `None`, `Lax` or `Strict`.
      * @param {boolean} [config.secure_cookie=true] When `true` all cookies will be created with `Secure` flag.
-     * @param {boolean} [config.request_client_hints=false] When `true`, gather high entropy values for Architecture,
-     * Model and Platform data from navigator.userAgentData.
+     * @param {boolean} [config.request_client_hints=true] Request architecture, model and platform version
+     * from `navigator.userAgentData` when supported. Set to `false` on the first call to disable the request.
      * @param {boolean} [config.no_unload=false] Disables all unload handlers and the Unload beacons
      * @param {function} [config.log] Logger to use. Set to `null` to disable logging.
      *
