@@ -174,8 +174,7 @@
     // Session expiry in seconds (30 minutes)
     session_exp: SESSION_EXP,
 
-    // By default, don't beacon if referrers don't match.
-    // If set to false, beacon both referrer values and let the back-end decide.
+    // Validate the cookie's start time against the referrer or clicked URL.
     strict_referrer: true,
 
     // Navigation Type from the NavTiming API.  We mainly care if this was
@@ -206,7 +205,7 @@
     // Approximate first byte time for browsers that don't support NavigationTiming.
     t_fb_approx: undefined,
 
-    // Referrer (hash) from the cookie.
+    // Navigation referrer from document.referrer, with query string hashing applied.
     r: undefined,
 
     // Beacon server for the current session.
@@ -528,12 +527,11 @@
       // If we have a start time, and either a referrer, or a clicked on URL,
       // we check if the start time is usable.
       if (subcookies.s && (subcookies.r || subcookies.nu)) {
-        this.r = subcookies.r;
         urlHash = BOOMR.utils.hashString(d.URL);
         docReferrerHash = BOOMR.utils.hashString((d && d.referrer) || "");
 
         // Either the URL of the page setting the cookie needs to match document.referrer
-        BOOMR.debug("referrer check: " + this.r + " =?= " + docReferrerHash, "rt");
+        BOOMR.debug("referrer check: " + subcookies.r + " =?= " + docReferrerHash, "rt");
 
         // Or the start timer was no more than 15ms after a click or form submit
         // and the URL clicked or submitted to matches the current page's URL
@@ -549,7 +547,7 @@
 
         if (!this.strict_referrer ||
           (subcookies.cl && subcookies.nu && subcookies.nu === urlHash && subcookies.s < +subcookies.cl + 15) ||
-          (subcookies.s === +subcookies.ul && this.r === docReferrerHash)
+          (subcookies.s === +subcookies.ul && subcookies.r === docReferrerHash)
         ) {
           this.t_start = subcookies.s;
 
@@ -1417,8 +1415,7 @@
       // A beacon may be fired automatically on page load or if the page dev fires
       // it manually with their own timers.  It may not always contain a referrer
       // (eg: XHR calls).  We set default values for these cases.
-      // This is done before reading from the cookie because the cookie overwrites
-      // impl.r
+      // The RT cookie's r is a hash used only to validate the start time.
       if (typeof d !== "undefined") {
         impl.r = BOOMR.utils.hashQueryString(d.referrer, true);
       }

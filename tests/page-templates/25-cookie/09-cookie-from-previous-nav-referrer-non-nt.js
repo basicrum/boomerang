@@ -118,6 +118,10 @@ describe("e2e/25-cookie/09-cookie-from-previous-nav-referrer-non-nt", function()
   });
 
   describe("Beacon", function() {
+    it("Should preserve the document referrer when the cookie hash matches", function() {
+      assert.strictEqual(tf.lastBeacon().r, document.referrer || undefined);
+    });
+
     it("Should have set rt.start=cookie", function() {
       assert.equal(tf.lastBeacon()["rt.start"], "cookie");
     });
