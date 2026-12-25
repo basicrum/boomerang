@@ -1,0 +1,10 @@
+<%= header %>
+<%= boomerangScript %>
+<script src="19-referrer-after-click.js" type="text/javascript"></script>
+<script>
+BOOMR_test.CONFIG_DEFAULTS.site_domain = document.domain;
+BOOMR_test.init({
+  testAfterOnBeacon: true
+});
+</script>
+<%= footer %>

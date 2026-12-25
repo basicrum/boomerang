@@ -36,7 +36,7 @@
  * * `n`: The beacon number
  * * `pgu`: The page's URL (for `XMLHttpRequest` beacons)
  * * `pid`: Page ID (8 characters)
- * * `r`: Navigation referrer (from `document.location`)
+ * * `r`: Navigation referrer (from `document.referrer`)
  * * `vis.pre`: `1` if the page transitioned from prerender to visible
  * * `vis.st`: Document's visibility state when beacon was sent
  * * `vis.lh`: Timestamp when page was last hidden
